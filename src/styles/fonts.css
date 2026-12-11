@@ -1,0 +1,8 @@
+/*
+ * Polices auto-hébergées (Fontsource) : aucune requête vers un service tiers,
+ * pas de dépendance réseau externe, sous-ensembles chargés à la demande (unicode-range).
+ * Montserrat : titres (800 ExtraBold, 700 Bold). Inter : texte et interfaces (variable 400–800).
+ */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/montserrat/700.css';
+@import '@fontsource/montserrat/800.css';

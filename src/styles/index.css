@@ -1,0 +1,261 @@
+/*
+ * ELITE TECH ACADEMY — système de styles
+ * Source : Charte graphique ETA + Design System v1.1, arbitrages du 10/12/2026
+ * (Montserrat pour les titres, header 80 px, boutons radius 6 px).
+ *
+ * Les palettes et rayons par défaut de Tailwind sont volontairement réinitialisés :
+ * seules les valeurs de la charte sont disponibles dans les classes utilitaires.
+ */
+@import 'tailwindcss';
+@import './fonts.css';
+@import 'lenis/dist/lenis.css';
+
+@theme {
+  /* ---------- Couleurs (charte + DS) ---------- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-ink: #0a0a0a;
+
+  /* Bleus de marque */
+  --color-blue-900: #002670; /* survol / pressé du bouton principal */
+  --color-blue-800: #003088; /* Academic Blue (Pantone 287 C) */
+  --color-blue-600: #0840b8; /* Tech Royal Blue (Pantone 286 C) : liens, focus */
+  --color-blue-200: #b7c4de; /* texte secondaire sur fond bleu (6,7:1) */
+  --color-blue-100: #eaf0fc; /* fonds doux, sélection */
+
+  /* Oranges de marque : accents uniquement */
+  --color-orange-700: #a84e00; /* seul orange autorisé en texte sur fond clair (5,6:1) */
+  --color-orange-500: #f87800; /* Energy Orange (Pantone 151 C) */
+  --color-orange-400: #f89000; /* Bright Orange */
+  --color-orange-100: #fff1e5;
+
+  /* Neutres */
+  --color-text: #1f2937;
+  --color-muted: #4b5563;
+  --color-subtle: #5f6b7a;
+  --color-disabled: #8b95a5;
+  --color-surface: #f4f7fb;
+  --color-sunken: #eef2f7;
+  --color-line: #e3e8ef;
+  --color-line-strong: #cbd3de;
+
+  /* Statuts */
+  --color-success: #0e7a4b;
+  --color-success-bg: #e7f5ee;
+  --color-success-line: #bfe3d0;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fff6db;
+  --color-warning-line: #f2dfa6;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-danger-line: #f5c6c1;
+  --color-info-line: #c9d7f5;
+
+  /* ---------- Typographie ---------- */
+  --font-*: initial;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Montserrat', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Échelle : DS v1.1 (site public), valeurs fluides entre mobile et desktop */
+  --text-display: clamp(2.125rem, 1.55rem + 2.2vw, 3rem); /* 34 → 48 */
+  --text-display--line-height: 1.14;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(1.875rem, 1.55rem + 1.3vw, 2.5rem); /* 30 → 40 */
+  --text-h1--line-height: 1.2;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.625rem, 1.4rem + 0.95vw, 2rem); /* 26 → 32 */
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: 1.25rem; /* 20 */
+  --text-h3--line-height: 1.4;
+  --text-h4: 1.0625rem; /* 17 */
+  --text-h4--line-height: 1.45;
+  --text-lead: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem); /* 16 → 17 */
+  --text-lead--line-height: 1.6;
+  --text-body: 1rem; /* charte : 15–16 px, interligne 1,55 */
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-caption: 0.8125rem; /* 13 */
+  --text-caption--line-height: 1.4;
+  --text-overline: 0.75rem; /* 12 */
+  --text-overline--line-height: 1.35;
+  --text-overline--letter-spacing: 0.12em;
+
+  /* ---------- Rayons (brief) ---------- */
+  --radius-*: initial;
+  --radius-sm: 4px; /* badges, cases */
+  --radius-md: 6px; /* boutons, champs */
+  --radius-lg: 8px; /* cartes */
+  --radius-xl: 12px; /* grandes surfaces, héro, modales */
+
+  /* ---------- Ombres (DS) ---------- */
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 16px 40px rgb(16 24 40 / 0.16);
+  --shadow-nav: 0 1px 12px rgb(0 48 136 / 0.06);
+  --shadow-glass: 0 10px 30px rgb(0 48 136 / 0.1);
+  --shadow-lift: 0 14px 32px rgb(0 48 136 / 0.12);
+
+  /* ---------- Points de rupture (DS) ---------- */
+  --breakpoint-xs: 380px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px; /* tablette */
+  --breakpoint-nav: 900px; /* navigation complète */
+  --breakpoint-lg: 1100px; /* ordinateur */
+  --breakpoint-xl: 1280px;
+
+  /* ---------- Structure ---------- */
+  --container-content: 1200px;
+  --container-prose: 68ch;
+  --spacing-header: 80px;
+
+  /* ---------- Mouvement ---------- */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Progression de l'indicateur actif du carrousel */
+@keyframes carousel-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  :root {
+    --header-height: 80px;
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-height) + 16px);
+  }
+
+  body {
+    @apply bg-white font-sans text-body text-text antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-blue-800;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-blue-100 text-blue-800;
+  }
+
+  /* Focus clavier (DS) : contour 2 px #0840B8, décalé de 2 px */
+  :focus-visible {
+    outline: 2px solid var(--color-blue-600);
+    outline-offset: 2px;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------- Utilitaires de marque ---------- */
+@utility container-page {
+  width: 100%;
+  max-width: calc(var(--container-content) + 32px);
+  margin-inline: auto;
+  padding-inline: 16px;
+
+  @media (width >= 48rem) {
+    max-width: calc(var(--container-content) + 48px);
+    padding-inline: 24px;
+  }
+}
+
+/* Rythme vertical des sections (DS) : 56 mobile, 72 tablette, 96 desktop */
+@utility section-y {
+  padding-block: 56px;
+
+  @media (width >= 48rem) {
+    padding-block: 72px;
+  }
+
+  @media (width >= 1100px) {
+    padding-block: 96px;
+  }
+}
+
+/* Filet bicolore de la charte : 75 % bleu / 25 % orange */
+@utility rule-bicolor {
+  background: linear-gradient(90deg, var(--color-blue-800) 0 75%, var(--color-orange-500) 75% 100%);
+}
+
+/* Verre dépoli (DS : Glass/nav et Glass/card) */
+/* Barre de navigation flottante (au défilement) : verre dépoli lumineux */
+@utility glass-nav {
+  background-color: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 12px 32px -14px rgb(0 48 136 / 0.28),
+    0 2px 6px -2px rgb(10 10 10 / 0.06);
+}
+
+@utility glass-card {
+  background-color: rgb(255 255 255 / 0.74);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Verre dépoli sur fond bleu ou photo assombrie (sections sombres) */
+@utility glass-dark {
+  background-color: rgb(255 255 255 / 0.07);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 24px 48px -28px rgb(0 0 0 / 0.55);
+}
+
+/* Fonds bleus ou sombres : focus clavier blanc pour rester visible */
+@utility on-dark {
+  & :focus-visible {
+    outline-color: var(--color-white);
+  }
+}
+
+/* Chiffres tabulaires (DS) */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
