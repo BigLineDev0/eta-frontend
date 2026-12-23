@@ -123,10 +123,9 @@ export const AUDIENCES = [
   'Élèves du secondaire',
 ]
 
-/** Étapes après une préinscription (cahier des charges §8.1, parcours A). */
+/** Étapes après une préinscription (cahier des charges §8.1, parcours A ; inscription en deux temps depuis le 22/12/2026). */
 export const ADMISSION_STEPS = [
   { title: 'Votre demande est enregistrée', text: 'Elle est transmise à l’équipe chargée des admissions.' },
-  { title: 'Nous vous contactons', text: 'Un membre de l’équipe échange avec vous sur votre projet et vos disponibilités.' },
-  { title: 'Votre dossier est examiné', text: 'L’académie confirme l’admission et vous communique les conditions.' },
-  { title: 'Vous rejoignez votre promotion', text: 'Vous recevez votre planning et les informations d’intégration.' },
+  { title: 'Nous vous contactons', text: 'Un échange sur votre projet, vos disponibilités et les conditions d’inscription.' },
+  { title: 'Votre inscription est confirmée', text: 'Vous recevez l’accès à votre espace, votre échéancier et votre planning.' },
 ]

@@ -3,12 +3,13 @@ import { Reveal, RevealGroup, RevealItem } from '@/animations/Reveal'
 import groupPhoto from '@/assets/images/photos/hero-groupe-projet.webp'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { APPROACH, MISSION, VISION } from '@/data/institution'
+import { useSiteContent } from '@/hooks/useSiteContent'
+import { textOf } from '@/services/siteContentService'
 
 const PILLARS = [
-  { ...MISSION, icon: Target },
-  { ...VISION, icon: Eye },
-  { ...APPROACH, icon: Compass },
+  { key: 'mission', icon: Target },
+  { key: 'vision', icon: Eye },
+  { key: 'approach', icon: Compass },
 ]
 
 /**
@@ -16,6 +17,8 @@ const PILLARS = [
  * et cartes en verre dépoli posées dessus.
  */
 export function PillarsSection() {
+  const { texts } = useSiteContent()
+  const pillars = PILLARS.map(({ key, icon }) => ({ icon, title: texts[key].title, text: textOf(texts[key]) }))
   return (
     <section aria-labelledby="pillars-title" className="section-y on-dark relative isolate overflow-hidden bg-blue-900">
       <img src={groupPhoto} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-35" />
@@ -32,8 +35,8 @@ export function PillarsSection() {
           />
         </Reveal>
 
-        <RevealGroup as="ul" stagger={0.1} className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
-          {PILLARS.map(({ title, text, icon: Icon }) => (
+        <RevealGroup as="ul" stagger={0.1} className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+          {pillars.map(({ title, text, icon: Icon }) => (
             <RevealItem
               as="li"
               key={title}

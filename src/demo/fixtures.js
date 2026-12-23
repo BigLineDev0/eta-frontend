@@ -36,7 +36,7 @@ export const TRAINERS = [
   { id: 'trn-ndiaye', name: 'Sokhna Ndiaye', speciality: 'Infographie et design' },
 ]
 
-/* ---------- Sessions et promotions ---------- */
+/* ---------- Sessions ---------- */
 export const SESSIONS = [
   {
     id: 'ses-dw-1',

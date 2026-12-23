@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/utils/cn'
 
@@ -33,12 +32,8 @@ export function Panel({
           </div>
           {headerExtra}
           {action && (
-            <Link
-              to={action.to}
-              className="group inline-flex items-center gap-1.5 rounded-sm text-small font-semibold text-blue-600 hover:text-blue-800"
-            >
+            <Link to={action.to} className="rounded-sm text-small font-semibold text-blue-600 hover:text-blue-800">
               {action.label}
-              <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           )}
         </header>
@@ -51,7 +46,7 @@ export function Panel({
 /** Ligne vide d'un panneau (rien à faire, rien à afficher). */
 export function PanelEmpty({ icon: Icon, children }) {
   return (
-    <p className="flex flex-1 items-center gap-3 rounded-lg bg-surface px-4 py-5 text-small text-muted">
+    <p className="flex items-center gap-2.5 text-small text-muted">
       {Icon && <Icon className="size-5 shrink-0 text-success" aria-hidden="true" />}
       {children}
     </p>

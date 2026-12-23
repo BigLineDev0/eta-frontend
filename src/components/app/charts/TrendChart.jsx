@@ -1,5 +1,5 @@
 import { Table2, ChartLine } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useWidth } from './useWidth'
 
 const HEIGHT = 240
@@ -18,11 +18,10 @@ const niceMax = (value) => {
  * une série de référence en gris pointillé. Une seule échelle, légende, réticule + infobulle, vue tableau.
  * series : [{ key, label, color, dashed, area }] ; points : [{ id, label, longLabel, values: { [key]: number } }]
  */
-export function TrendChart({ series, points, formatValue, formatAxis = formatValue, caption }) {
+export function TrendChart({ series, points, formatValue, formatAxis = formatValue, caption, rowHeader = 'Mois' }) {
   const [ref, width] = useWidth()
   const [active, setActive] = useState(null)
   const [asTable, setAsTable] = useState(false)
-  const gradientId = useId()
 
   // Étiquettes directes en bout de courbe : place réservée à droite sur les écrans assez larges.
   const roomForLabels = width > 520
@@ -64,20 +63,31 @@ export function TrendChart({ series, points, formatValue, formatAxis = formatVal
   return (
     <figure className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-small text-muted" aria-label="Légende">
-          {series.map((item) => (
-            <li key={item.key} className="flex items-center gap-2">
-              <svg width="20" height="8" aria-hidden="true">
-                <line x1="0" x2="20" y1="4" y2="4" stroke={item.color} strokeWidth="2" strokeDasharray={item.dashed ? '4 3' : undefined} />
-              </svg>
-              {item.label}
-            </li>
-          ))}
-        </ul>
+        {/* Légende à partir de deux séries ; une série seule est nommée par le titre du panneau. */}
+        {series.length > 1 && (
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-small text-muted" aria-label="Légende">
+            {series.map((item) => (
+              <li key={item.key} className="flex items-center gap-2">
+                <svg width="20" height="8" aria-hidden="true">
+                  <line
+                    x1="0"
+                    x2="20"
+                    y1="4"
+                    y2="4"
+                    stroke={item.color}
+                    strokeWidth="2"
+                    strokeDasharray={item.dashed ? '4 3' : undefined}
+                  />
+                </svg>
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        )}
         <button
           type="button"
           onClick={() => setAsTable((value) => !value)}
-          className="inline-flex items-center gap-1.5 rounded-sm text-small font-semibold text-blue-600 hover:text-blue-800"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-sm text-small font-semibold text-blue-600 hover:text-blue-800"
           aria-pressed={asTable}
         >
           {asTable ? <ChartLine className="size-4" aria-hidden="true" /> : <Table2 className="size-4" aria-hidden="true" />}
@@ -92,7 +102,7 @@ export function TrendChart({ series, points, formatValue, formatAxis = formatVal
             <thead>
               <tr className="border-b border-line text-left text-caption text-muted">
                 <th scope="col" className="py-2 pr-4 font-semibold">
-                  Mois
+                  {rowHeader}
                 </th>
                 {series.map((item) => (
                   <th key={item.key} scope="col" className="py-2 pr-4 text-right font-semibold">
@@ -131,12 +141,6 @@ export function TrendChart({ series, points, formatValue, formatAxis = formatVal
             onBlur={() => setActive(null)}
             className="block touch-pan-y rounded-sm"
           >
-            <defs>
-              <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor={series.find((item) => item.area)?.color} stopOpacity="0.12" />
-                <stop offset="1" stopColor={series.find((item) => item.area)?.color} stopOpacity="0.02" />
-              </linearGradient>
-            </defs>
             {ticks.map((tick) => (
               <g key={tick}>
                 <line x1={M.left} x2={M.left + innerW} y1={y(tick)} y2={y(tick)} stroke="var(--color-line)" strokeWidth="1" />
@@ -162,7 +166,8 @@ export function TrendChart({ series, points, formatValue, formatAxis = formatVal
                 <path
                   key={`area-${item.key}`}
                   d={`${path(item.key)} L${x(points.length - 1)},${y(0)} L${x(0)},${y(0)} Z`}
-                  fill={`url(#${gradientId})`}
+                  fill={item.color}
+                  fillOpacity="0.08"
                 />
               ))}
             {series.map((item) => (
@@ -209,7 +214,7 @@ export function TrendChart({ series, points, formatValue, formatAxis = formatVal
           {active !== null && (
             <div
               role="status"
-              className="pointer-events-none absolute top-2 w-[180px] rounded-lg border border-line bg-white/95 p-3 text-caption shadow-[0_8px_24px_-12px_rgba(0,38,112,0.35)] backdrop-blur-sm"
+              className="pointer-events-none absolute top-2 w-[180px] rounded-lg border border-line bg-white p-3 text-caption shadow-md"
               style={{ left: tooltipLeft }}
             >
               <p className="mb-1.5 font-semibold text-text">{points[active].longLabel}</p>

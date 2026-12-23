@@ -21,7 +21,7 @@ export function SupportSection() {
       />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-blue-900 via-blue-900/90 to-blue-900/70" />
 
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="flex flex-col gap-8 lg:col-span-5">
           <SectionHeading id="support-title" tone="light" eyebrow={SUPPORT.eyebrow} title={SUPPORT.title} description={SUPPORT.text} />
           <p className="flex max-w-[52ch] gap-3 border-l-2 border-orange-500 pl-4 text-small text-blue-100">
@@ -30,7 +30,7 @@ export function SupportSection() {
           </p>
         </Reveal>
 
-        <RevealGroup as="ol" stagger={0.1} className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:gap-5">
+        <RevealGroup as="ol" stagger={0.1} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7 lg:gap-5">
           {SUPPORT.steps.map((step, index) => (
             <RevealItem
               as="li"

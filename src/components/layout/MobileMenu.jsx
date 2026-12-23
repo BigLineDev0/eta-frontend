@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, LayoutDashboard, LogOut } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useSmoothScroll } from '@/animations/smoothScrollContext'
@@ -8,6 +8,39 @@ import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/routes'
 import { MAIN_NAV, SITE } from '@/config/site'
 import { cn } from '@/utils/cn'
+import { useVisitor } from './useVisitor'
+
+/** Boutons de compte du menu mobile, selon que la personne est connectée ou non. */
+function MenuAccount({ onClose }) {
+  const visitor = useVisitor()
+  if (visitor.state === 'checking') return <div className="mt-8 h-[116px]" aria-hidden="true" />
+  if (visitor.state === 'member') {
+    const logout = () => {
+      onClose()
+      visitor.logout()
+    }
+    return (
+      <div className="mt-8 flex flex-col gap-3">
+        <Button variant="primary" size="lg" to={visitor.home} icon={LayoutDashboard} iconPosition="left" fullWidth>
+          Mon espace
+        </Button>
+        <Button variant="secondary" size="lg" icon={LogOut} iconPosition="left" onClick={logout} fullWidth>
+          Se déconnecter
+        </Button>
+      </div>
+    )
+  }
+  return (
+    <div className="mt-8 flex flex-col gap-3">
+      <Button variant="primary" size="lg" to={ROUTES.preRegistration} fullWidth>
+        S’inscrire
+      </Button>
+      <Button variant="secondary" size="lg" to={ROUTES.login} fullWidth>
+        Se connecter
+      </Button>
+    </div>
+  )
+}
 
 /**
  * Menu mobile (< 900 px) : panneau sous le header, défilement de la page bloqué,
@@ -105,14 +138,7 @@ export function MobileMenu({ open, onClose, returnFocusRef }) {
               ))}
             </ul>
 
-            <div className="mt-8 flex flex-col gap-3">
-              <Button variant="primary" size="lg" to={ROUTES.preRegistration} fullWidth>
-                S’inscrire
-              </Button>
-              <Button variant="secondary" size="lg" to={ROUTES.login} fullWidth>
-                Se connecter
-              </Button>
-            </div>
+            <MenuAccount onClose={onClose} />
 
             <p className="mt-auto pt-10 text-caption text-muted">
               {SITE.name} · {SITE.tagline}

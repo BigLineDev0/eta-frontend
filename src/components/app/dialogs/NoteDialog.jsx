@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { SelectField, TextAreaField } from '@/components/ui/form/Inputs'
 import { Dialog } from '../Dialog'
 
 /**
  * Saisie d'une action de suivi : texte libre, avec un choix optionnel (mesure proposée, motif de clôture…).
- * onSave({ choice, text })
+ * onSave({ choice, text }) : peut renvoyer une promesse ; une erreur rejetée s'affiche dans la fenêtre.
  */
 export function NoteDialog({
   open,
@@ -21,17 +22,25 @@ export function NoteDialog({
   const [choice, setChoice] = useState('')
   const [text, setText] = useState('')
   const [errors, setErrors] = useState({})
+  const [saving, setSaving] = useState(false)
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
     const next = {}
     if (choices && !choice) next.choice = 'Faites un choix.'
     if (text.trim().length < 6) next.text = 'Précisez en une phrase.'
     setErrors(next)
     if (Object.keys(next).length) return
-    onSave({ choice: choices?.find((item) => item.value === choice), text: text.trim() })
-    setChoice('')
-    setText('')
+    setSaving(true)
+    try {
+      await onSave({ choice: choices?.find((item) => item.value === choice), text: text.trim() })
+      setChoice('')
+      setText('')
+    } catch (error) {
+      setErrors({ form: error.message })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -45,8 +54,8 @@ export function NoteDialog({
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
-          <Button type="submit" form="note-form">
-            {submitLabel}
+          <Button type="submit" form="note-form" disabled={saving}>
+            {saving ? 'Enregistrement…' : submitLabel}
           </Button>
         </>
       }
@@ -63,6 +72,11 @@ export function NoteDialog({
           />
         )}
         <TextAreaField label={label} required rows={4} value={text} onChange={(event) => setText(event.target.value)} error={errors.text} />
+        {errors.form && (
+          <Alert tone="error" title="Rien n’a été enregistré">
+            {errors.form}
+          </Alert>
+        )}
       </form>
     </Dialog>
   )

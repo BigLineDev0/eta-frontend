@@ -1,13 +1,54 @@
-import { Check, ChevronDown } from 'lucide-react'
-import { useId } from 'react'
+import { Check, ChevronDown, Eye, EyeOff } from 'lucide-react'
+import { useId, useState } from 'react'
 import { cn } from '@/utils/cn'
 import { controlClasses } from './controlClasses'
 import { FormField } from './FormField'
 
-export function TextField({ label, required, hint, error, className, type = 'text', ...inputProps }) {
+/** Champ texte. `icon` : pictogramme décoratif à gauche (e-mail, recherche…). */
+export function TextField({ label, required, hint, error, className, type = 'text', icon: Icon, ...inputProps }) {
   return (
     <FormField label={label} required={required} hint={hint} error={error} className={className}>
-      {(a11y) => <input type={type} className={cn(controlClasses(error), 'h-12 md:h-11')} {...a11y} {...inputProps} />}
+      {(a11y) =>
+        Icon ? (
+          <div className="relative">
+            <Icon className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-subtle" aria-hidden="true" />
+            <input type={type} className={cn(controlClasses(error), 'h-12 pl-10 md:h-11')} {...a11y} {...inputProps} />
+          </div>
+        ) : (
+          <input type={type} className={cn(controlClasses(error), 'h-12 md:h-11')} {...a11y} {...inputProps} />
+        )
+      }
+    </FormField>
+  )
+}
+
+/** Mot de passe, avec un bouton pour l'afficher ou le masquer le temps de la saisie. */
+export function PasswordField({ label, required, hint, error, className, icon: Icon, ...inputProps }) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <FormField label={label} required={required} hint={hint} error={error} className={className}>
+      {(a11y) => (
+        <div className="relative">
+          {Icon && (
+            <Icon className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-subtle" aria-hidden="true" />
+          )}
+          <input
+            type={visible ? 'text' : 'password'}
+            className={cn(controlClasses(error), 'h-12 pr-12 md:h-11', Icon && 'pl-10')}
+            {...a11y}
+            {...inputProps}
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((value) => !value)}
+            aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            aria-pressed={visible}
+            className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-md text-subtle transition-colors hover:bg-surface hover:text-blue-800"
+          >
+            {visible ? <EyeOff className="size-[18px]" aria-hidden="true" /> : <Eye className="size-[18px]" aria-hidden="true" />}
+          </button>
+        </div>
+      )}
     </FormField>
   )
 }
@@ -26,7 +67,7 @@ export function SelectField({ label, required, hint, error, className, options, 
       {(a11y) => (
         <div className="relative">
           <select className={cn(controlClasses(error), 'h-12 appearance-none pr-10 md:h-11')} {...a11y} {...selectProps}>
-            <option value="">{placeholder}</option>
+            {placeholder !== null && <option value="">{placeholder}</option>}
             {options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

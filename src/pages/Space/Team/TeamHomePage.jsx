@@ -1,16 +1,16 @@
-import { CircleCheckBig, ClipboardList, FileBadge, Inbox, LifeBuoy, TriangleAlert, Wallet } from 'lucide-react'
+import { CircleCheckBig, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import photo from '@/assets/images/photos/hero-groupe-projet.webp'
 import { Avatar } from '@/components/app/Avatar'
+import { CounterStrip } from '@/components/app/CounterStrip'
 import { DataList } from '@/components/app/DataList'
 import { PaymentDialog } from '@/components/app/dialogs/PaymentDialog'
 import { formatGrade, formatPercent } from '@/components/app/format'
 import { ModuleTrack } from '@/components/app/ModuleTrack'
 import { Panel, PanelEmpty } from '@/components/app/Panel'
-import { SpaceHero } from '@/components/app/SpaceHero'
+import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { StatusPill } from '@/components/app/StatusPill'
 import { Button } from '@/components/ui/Button'
+import { env } from '@/config/env'
 import { SPACE_ROUTES } from '@/config/routes'
 import { LEAD_STATUSES, courseBySlug } from '@/demo/fixtures'
 import {
@@ -30,25 +30,13 @@ import {
 import { daysBetween, formatDayLong, formatDayShort, formatRelativeDay, formatTime, sameDay, TODAY } from '@/demo/time'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { formatFcfa } from '@/utils/format'
+import { LiveTeamHome, MonthPanel } from './TeamHomeLive'
 import { useTeamSpace } from './useTeamSpace'
-
-function Counter({ to, icon: Icon, value, label }) {
-  return (
-    <Link
-      to={to}
-      className="flex items-center gap-3 rounded-lg border border-white/12 bg-white/5 px-4 py-3 transition-colors hover:bg-white/10"
-    >
-      <Icon className="size-5 shrink-0 text-orange-400" aria-hidden="true" />
-      <span className="text-h3 leading-none font-semibold text-white">{value}</span>
-      <span className="text-small text-blue-100">{label}</span>
-    </Link>
-  )
-}
 
 const plural = (count, word) => `${word}${count > 1 ? 's' : ''}`
 
 function PedagogyHome() {
-  const { state, member } = useTeamSpace()
+  const { state } = useTeamSpace()
   const promotions = activePromotions()
   const ids = promotions.map((promotion) => promotion.id)
   const rollCalls = pendingRollCalls(state, ids)
@@ -58,69 +46,33 @@ function PedagogyHome() {
 
   return (
     <>
-      <SpaceHero
-        image={photo}
-        eyebrow={formatDayLong(TODAY)}
-        title={`Bonjour ${member.name.split(' ')[0]}`}
-        description={`${promotions.length} promotions en cours. Voici ce qui demande votre attention aujourd’hui.`}
-        aside={
-          <>
-            <p className="text-overline font-semibold tracking-[0.12em] text-orange-400 uppercase">Séances du jour</p>
-            {today.length === 0 ? (
-              <p className="text-small text-blue-100">Aucune séance programmée aujourd’hui.</p>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {today.map((seance) => (
-                  <li key={seance.id} className="flex flex-col">
-                    <p className="text-small font-semibold text-white">
-                      {formatTime(seance.start)} · {promotionById(seance.promotionId).short}
-                    </p>
-                    <p className="text-caption text-blue-200">
-                      {trainerById(promotionById(seance.promotionId).trainerId).name} · {seance.room}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        }
-      >
-        <div className="flex flex-wrap gap-3">
-          <Counter
-            to={SPACE_ROUTES.team.sessions}
-            icon={ClipboardList}
-            value={rollCalls.length}
-            label={plural(rollCalls.length, 'appel') + ' non saisi' + (rollCalls.length > 1 ? 's' : '')}
-          />
-          <Counter
-            to={SPACE_ROUTES.team.followUp}
-            icon={LifeBuoy}
-            value={alerts.length}
-            label={plural(alerts.length, 'alerte') + ' à traiter'}
-          />
-          <Counter
-            to={SPACE_ROUTES.team.certificates}
-            icon={FileBadge}
-            value={toValidate.length}
-            label={plural(toValidate.length, 'attestation') + ' à valider'}
-          />
-        </div>
-      </SpaceHero>
+      <SpaceHeader title="Tableau de bord" meta={`${formatDayLong(TODAY)} · ${promotions.length} sessions en cours`} />
+      <CounterStrip
+        items={[
+          {
+            to: SPACE_ROUTES.team.sessions,
+            value: rollCalls.length,
+            label: `${plural(rollCalls.length, 'appel')} non ${plural(rollCalls.length, 'saisi')}`,
+          },
+          { to: SPACE_ROUTES.team.followUp, value: alerts.length, label: `${plural(alerts.length, 'alerte')} à traiter` },
+          { to: SPACE_ROUTES.team.certificates, value: toValidate.length, label: `${plural(toValidate.length, 'attestation')} à valider` },
+        ]}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Panel
-          title="Promotions en cours"
+          title="Sessions en cours"
           className="lg:col-span-2"
-          action={{ label: 'Sessions et promotions', to: SPACE_ROUTES.team.sessions }}
+          action={{ label: 'Sessions', to: SPACE_ROUTES.team.sessions }}
           id="promotions"
         >
           <DataList
-            caption="Promotions en cours"
+            caption="Sessions en cours"
             rows={promotions}
             columns={[
               {
                 key: 'name',
-                header: 'Promotion',
+                header: 'Session',
                 className: 'w-[38%]',
                 render: (row) => (
                   <span className="flex flex-col gap-2">
@@ -150,6 +102,26 @@ function PedagogyHome() {
           />
         </Panel>
 
+        <Panel title="Séances du jour" id="today">
+          {today.length === 0 ? (
+            <PanelEmpty>Aucune séance programmée aujourd’hui.</PanelEmpty>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line">
+              {today.map((seance) => (
+                <li key={seance.id} className="flex gap-4 py-3 first:pt-0 last:pb-0">
+                  <span className="w-14 shrink-0 text-small font-semibold text-blue-800 tabular">{formatTime(seance.start)}</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-small font-medium text-text">{promotionById(seance.promotionId).short}</span>
+                    <span className="text-caption text-muted">
+                      {trainerById(promotionById(seance.promotionId).trainerId).name} · {seance.room}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
         <Panel title="Alertes à traiter" action={{ label: 'Suivi', to: SPACE_ROUTES.team.followUp }} id="alerts">
           {alerts.length === 0 ? (
             <PanelEmpty icon={CircleCheckBig}>Aucune alerte ouverte.</PanelEmpty>
@@ -168,13 +140,13 @@ function PedagogyHome() {
           )}
         </Panel>
 
-        <Panel title="Appels non saisis" className="lg:col-span-3" description="À relancer auprès des formateurs concernés." id="rollcalls">
+        <Panel title="Appels non saisis" className="lg:col-span-2" id="rollcalls">
           {rollCalls.length === 0 ? (
             <PanelEmpty icon={CircleCheckBig}>Toutes les présences sont saisies.</PanelEmpty>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
               {rollCalls.map((seance) => (
-                <li key={seance.id} className="flex flex-col gap-1 rounded-lg bg-surface p-4">
+                <li key={seance.id} className="flex flex-col gap-0.5">
                   <p className="text-small font-semibold text-text">
                     {promotionById(seance.promotionId).short} · {formatDayShort(seance.start)}
                   </p>
@@ -216,39 +188,16 @@ function FinanceHome() {
 
   return (
     <>
-      <SpaceHero
-        image={photo}
-        eyebrow={formatDayLong(TODAY)}
-        title={`Bonjour ${member.name.split(' ')[0]}`}
-        description="Demandes à traiter, échéances en retard et encaissements du mois."
-        aside={
-          <>
-            <p className="text-overline font-semibold tracking-[0.12em] text-orange-400 uppercase">Encaissé ce mois-ci</p>
-            <p className="text-[2.25rem] leading-none font-semibold text-white">{formatFcfa(month.collected)}</p>
-            <div className="flex flex-col gap-2">
-              <div className="h-2 overflow-hidden rounded-full bg-white/15">
-                <div
-                  className="h-full rounded-full bg-orange-500"
-                  style={{ width: `${Math.min(100, (month.collected / (month.expected || 1)) * 100)}%` }}
-                />
-              </div>
-              <p className="text-caption text-blue-200">sur {formatFcfa(month.expected)} d’échéances prévues ce mois</p>
-            </div>
-          </>
-        }
-      >
-        <div className="flex flex-wrap gap-3">
-          <Counter to={SPACE_ROUTES.team.leads} icon={Inbox} value={leads.length} label={`${plural(leads.length, 'demande')} à traiter`} />
-          <Counter
-            to={SPACE_ROUTES.team.finance}
-            icon={TriangleAlert}
-            value={late.length}
-            label={`${plural(late.length, 'échéance')} en retard`}
-          />
-        </div>
-      </SpaceHero>
+      <SpaceHeader title="Tableau de bord" meta={formatDayLong(TODAY)} />
+      <CounterStrip
+        items={[
+          { to: SPACE_ROUTES.team.leads, value: leads.length, label: `${plural(leads.length, 'demande')} à traiter` },
+          { to: SPACE_ROUTES.team.finance, value: late.length, label: `${plural(late.length, 'échéance')} en retard` },
+        ]}
+      />
+      <MonthPanel collected={month.collected} expected={month.expected} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel title="Demandes à traiter" action={{ label: 'Toutes les demandes', to: SPACE_ROUTES.team.leads }} id="leads">
           <ul className="flex flex-col divide-y divide-line">
             {leads.map((lead) => {
@@ -268,7 +217,7 @@ function FinanceHome() {
           </ul>
         </Panel>
 
-        <Panel title="Échéances en retard" description="De la plus ancienne à la plus récente." id="late">
+        <Panel title="Échéances en retard" id="late">
           {late.length === 0 ? (
             <PanelEmpty icon={CircleCheckBig}>Aucune échéance en retard.</PanelEmpty>
           ) : (
@@ -320,7 +269,12 @@ function FinanceHome() {
 }
 
 export default function TeamHomePage() {
-  useDocumentMeta({ title: 'Accueil · Espace équipe' })
+  useDocumentMeta({ title: 'Tableau de bord · Espace équipe' })
+  return env.liveSpaces ? <LiveTeamHome /> : <DemoTeamHome />
+}
+
+/** Prototype : accueil de démonstration selon le rôle (pédagogie ou finances). */
+function DemoTeamHome() {
   const { role } = useTeamSpace()
   return <div className="flex flex-col gap-6">{role === 'finance' ? <FinanceHome /> : <PedagogyHome />}</div>
 }

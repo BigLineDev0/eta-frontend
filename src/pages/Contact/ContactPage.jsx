@@ -7,10 +7,7 @@ import { ContactDetails } from './ContactDetails'
 import { ContactForm } from './ContactForm'
 
 export default function ContactPage() {
-  useDocumentMeta({
-    title: 'Contact',
-    description: 'Contactez ELITE TECH ACADEMY pour toute question sur nos formations, les admissions ou un partenariat.',
-  })
+  useDocumentMeta({ page: 'contact' })
 
   return (
     <>
@@ -21,7 +18,7 @@ export default function ContactPage() {
         image={{ src: banner, position: 'center 30%' }}
       />
       <section className="section-y bg-white">
-        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
             <ContactDetails />
           </Reveal>

@@ -22,7 +22,7 @@ export function JourneySection() {
               id="journey-title"
               eyebrow="Le parcours"
               title="Le déroulement d’une formation."
-              description="Cinq temps forts, de votre arrivée dans la promotion jusqu’au bilan final."
+              description="Cinq temps forts, de votre arrivée dans la session jusqu’au bilan final."
             />
           </Reveal>
           <Reveal delay={0.1} className="shrink-0">
@@ -44,7 +44,7 @@ export function JourneySection() {
             />
           </div>
 
-          <RevealGroup as="ol" stagger={0.12} className="relative grid gap-0 lg:grid-cols-5 lg:gap-6">
+          <RevealGroup as="ol" stagger={0.12} className="relative grid grid-cols-1 gap-0 lg:grid-cols-5 lg:gap-6">
             {LEARNING_JOURNEY.map((step, index) => {
               const last = index === LEARNING_JOURNEY.length - 1
               return (

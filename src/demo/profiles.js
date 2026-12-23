@@ -1,21 +1,7 @@
-import {
-  BookOpenCheck,
-  CalendarDays,
-  ClipboardCheck,
-  FileBadge,
-  GraduationCap,
-  Home,
-  Inbox,
-  LayoutDashboard,
-  LifeBuoy,
-  Users,
-  Wallet,
-  Award,
-  Layers3,
-  NotebookPen,
-  ChartNoAxesCombined,
-} from 'lucide-react'
 import { SPACE_ROUTES } from '@/config/routes'
+import { SPACE_NAV } from '@/config/spaceNav'
+
+export { SPACE_NAV }
 
 /**
  * Profils de démonstration (prototype). Chaque profil correspond à une personne fictive
@@ -85,36 +71,6 @@ export const DEMO_PROFILES = [
 ]
 
 export const profileById = (id) => DEMO_PROFILES.find((profile) => profile.id === id) ?? null
-
-/** Navigation de chaque espace. `roles` : profils de l'équipe qui voient le module. */
-export const SPACE_NAV = {
-  learner: [
-    { label: 'Accueil', to: SPACE_ROUTES.learner.home, icon: Home, end: true },
-    { label: 'Planning', to: SPACE_ROUTES.learner.planning, icon: CalendarDays },
-    { label: 'Ma formation', to: SPACE_ROUTES.learner.course, icon: Layers3 },
-    { label: 'Devoirs', to: SPACE_ROUTES.learner.assignments, icon: NotebookPen },
-    { label: 'Résultats et présences', to: SPACE_ROUTES.learner.results, icon: BookOpenCheck },
-    { label: 'Paiements', to: SPACE_ROUTES.learner.payments, icon: Wallet },
-    { label: 'Attestation', to: SPACE_ROUTES.learner.certificate, icon: Award },
-  ],
-  trainer: [
-    { label: 'Accueil', to: SPACE_ROUTES.trainer.home, icon: Home, end: true },
-    { label: 'Mes promotions', to: SPACE_ROUTES.trainer.promotions, icon: Users },
-    { label: 'Séances et appel', to: SPACE_ROUTES.trainer.sessions, icon: CalendarDays },
-    { label: 'Corrections', to: SPACE_ROUTES.trainer.grading, icon: ClipboardCheck },
-    { label: 'Suivi des apprenants', to: SPACE_ROUTES.trainer.followUp, icon: LifeBuoy },
-  ],
-  team: [
-    { label: 'Accueil', to: SPACE_ROUTES.team.home, icon: LayoutDashboard, end: true, roles: ['pedagogy', 'finance'] },
-    { label: 'Pilotage', to: SPACE_ROUTES.team.steering, icon: ChartNoAxesCombined, roles: ['direction'] },
-    { label: 'Demandes', to: SPACE_ROUTES.team.leads, icon: Inbox, roles: ['finance', 'direction'] },
-    { label: 'Apprenants', to: SPACE_ROUTES.team.learners, icon: GraduationCap, roles: ['pedagogy', 'finance', 'direction'] },
-    { label: 'Sessions et promotions', to: SPACE_ROUTES.team.sessions, icon: CalendarDays, roles: ['pedagogy', 'finance', 'direction'] },
-    { label: 'Finances', to: SPACE_ROUTES.team.finance, icon: Wallet, roles: ['finance', 'direction'] },
-    { label: 'Suivi et alertes', to: SPACE_ROUTES.team.followUp, icon: LifeBuoy, roles: ['pedagogy', 'direction'] },
-    { label: 'Attestations', to: SPACE_ROUTES.team.certificates, icon: FileBadge, roles: ['pedagogy', 'direction'] },
-  ],
-}
 
 export const navFor = (profile) =>
   profile ? SPACE_NAV[profile.space].filter((item) => !item.roles || item.roles.includes(profile.role)) : []

@@ -4,6 +4,8 @@ import { Reveal, RevealGroup, RevealItem } from '@/animations/Reveal'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { HISTORY } from '@/data/institution'
+import { useSiteContent } from '@/hooks/useSiteContent'
+import { textOf } from '@/services/siteContentService'
 import { cn } from '@/utils/cn'
 
 /**
@@ -16,14 +18,20 @@ export function HistorySection() {
   const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: timelineRef, offset: ['start 75%', 'end 55%'] })
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 })
+  const { texts } = useSiteContent()
+  const history = texts.history
+  // Le cap de l'académie reprend sa vision, modifiable dans « Contenus du site ».
+  const milestones = HISTORY.milestones.map((milestone) =>
+    milestone.period === 'Notre cap' ? { ...milestone, text: textOf(texts.vision) } : milestone,
+  )
 
   return (
     <section aria-labelledby="history-title" className="section-y bg-white">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-5">
           <div className="flex flex-col gap-6 lg:sticky lg:top-32">
-            <SectionHeading id="history-title" eyebrow={HISTORY.eyebrow} title={HISTORY.title} />
-            {HISTORY.paragraphs.map((paragraph, index) => (
+            <SectionHeading id="history-title" eyebrow={HISTORY.eyebrow} title={history.title} />
+            {history.paragraphs.map((paragraph, index) => (
               <p key={index} className={index === 0 ? 'text-lead text-text' : 'text-body text-muted'}>
                 {paragraph}
               </p>
@@ -41,7 +49,7 @@ export function HistorySection() {
           />
 
           <RevealGroup as="ol" stagger={0.12} className="relative flex flex-col gap-6">
-            {HISTORY.milestones.map((milestone) => (
+            {milestones.map((milestone) => (
               <RevealItem as="li" key={milestone.title} className="relative pl-14">
                 <span
                   aria-hidden="true"

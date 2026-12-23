@@ -9,7 +9,7 @@ import { DELIVERY_MODES } from '@/data/courses'
 export function AudienceSection() {
   return (
     <section aria-labelledby="audience-title" className="section-y bg-surface">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-5">
           <SectionHeading
             id="audience-title"
@@ -20,7 +20,7 @@ export function AudienceSection() {
         </Reveal>
 
         <Reveal className="flex flex-col gap-8 lg:col-span-7" delay={0.1}>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {AUDIENCES.map((audience) => (
               <li key={audience} className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-body text-text">
                 <CircleCheck className="size-5 shrink-0 text-blue-600" aria-hidden="true" />

@@ -6,19 +6,25 @@ import { DataList } from '@/components/app/DataList'
 import { FilterTabs } from '@/components/app/FilterTabs'
 import { formatGrade, formatPercent } from '@/components/app/format'
 import { Panel } from '@/components/app/Panel'
-import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { StatusPill } from '@/components/app/StatusPill'
 import { controlClasses } from '@/components/ui/form/controlClasses'
+import { env } from '@/config/env'
 import { SPACE_ROUTES } from '@/config/routes'
 import { LEARNERS, PROMOTIONS } from '@/demo/fixtures'
 import { attendanceRate, billingOf, ENROLLMENT_STATES, learnerAlerts, learnerAverage, promotionById } from '@/demo/selectors'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { cn } from '@/utils/cn'
 import { normalizeText } from '@/utils/format'
+import { LearnersHeader, LiveLearnersPage } from './TeamLearnersLive'
 import { useTeamSpace } from './useTeamSpace'
 
 export default function TeamLearnersPage() {
   useDocumentMeta({ title: 'Apprenants · Espace équipe' })
+  return env.liveSpaces ? <LiveLearnersPage /> : <DemoLearnersPage />
+}
+
+/** Prototype : dossiers apprenants de démonstration. */
+function DemoLearnersPage() {
   const { state, role } = useTeamSpace()
   const [promotion, setPromotion] = useState('all')
   const [query, setQuery] = useState('')
@@ -89,14 +95,10 @@ export default function TeamLearnersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SpaceHeader
-        eyebrow="Apprenants"
-        title="Dossiers apprenants"
-        description="Inscription, assiduité, résultats et situation de chaque apprenant."
-      />
+      <LearnersHeader />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <FilterTabs
-          label="Filtrer par promotion"
+          label="Filtrer par session"
           value={promotion}
           onChange={setPromotion}
           options={[

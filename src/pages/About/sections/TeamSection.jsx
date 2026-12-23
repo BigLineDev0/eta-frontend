@@ -41,7 +41,7 @@ export function TeamSection() {
           />
         </Reveal>
 
-        <RevealGroup as="ul" stagger={0.1} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <RevealGroup as="ul" stagger={0.1} className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {TEAM.map((member) => (
             <RevealItem as="li" key={member.id}>
               <TeamCard member={member} />

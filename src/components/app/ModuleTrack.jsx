@@ -2,10 +2,9 @@ import { cn } from '@/utils/cn'
 
 /**
  * Progression d'un programme en modules : un segment par module
- * (validé, en cours, à venir), sur fond clair ou foncé.
+ * (validé, en cours, à venir).
  */
-export function ModuleTrack({ modules, tone = 'light', showLabels = false, compact = false, className }) {
-  const dark = tone === 'dark'
+export function ModuleTrack({ modules, showLabels = false, compact = false, className }) {
   const done = modules.filter((module) => module.state === 'done').length
   const current = modules.find((module) => module.state === 'current')
   return (
@@ -19,12 +18,12 @@ export function ModuleTrack({ modules, tone = 'light', showLabels = false, compa
             <span
               className={cn(
                 'relative h-2 overflow-hidden rounded-full',
-                module.state === 'done' && (dark ? 'bg-white' : 'bg-blue-800'),
-                module.state === 'current' && (dark ? 'bg-white/20' : 'bg-blue-100'),
-                module.state === 'upcoming' && (dark ? 'bg-white/12' : 'bg-sunken'),
+                module.state === 'done' && 'bg-blue-800',
+                module.state === 'current' && 'bg-blue-100',
+                module.state === 'upcoming' && 'bg-sunken',
               )}
             >
-              {module.state === 'current' && <span className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-orange-500" />}
+              {module.state === 'current' && <span className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-blue-600" />}
               <span className="sr-only">
                 {module.title} : {module.state === 'done' ? 'validé' : module.state === 'current' ? 'en cours' : 'à venir'}
               </span>
@@ -37,8 +36,8 @@ export function ModuleTrack({ modules, tone = 'light', showLabels = false, compa
           </li>
         ))}
       </ol>
-      <p className={cn('text-caption', dark ? 'text-blue-200' : 'text-muted', compact && 'sr-only')}>
-        <span className={cn('font-semibold', dark ? 'text-white' : 'text-text')}>
+      <p className={cn('text-caption text-muted', compact && 'sr-only')}>
+        <span className="font-semibold text-text">
           {done} module{done > 1 ? 's' : ''} validé{done > 1 ? 's' : ''} sur {modules.length}
         </span>
         {current && <> · en cours : {current.title}</>}

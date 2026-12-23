@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react'
+import { LayoutDashboard, Menu, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useMatches } from 'react-router-dom'
 import { Logo } from '@/components/common/Logo'
@@ -8,6 +8,7 @@ import { MAIN_NAV } from '@/config/site'
 import { useScrolled } from '@/hooks/useScrolled'
 import { cn } from '@/utils/cn'
 import { MobileMenu } from './MobileMenu'
+import { useVisitor } from './useVisitor'
 
 /** Entrées de la barre desktop (l'accueil reste accessible par le logo et le menu mobile). */
 const DESKTOP_NAV = MAIN_NAV.filter((item) => !item.mobileOnly)
@@ -78,6 +79,39 @@ function NavLinks({ light }) {
   )
 }
 
+/**
+ * Boutons de compte : « Se connecter » et « S'inscrire » pour un visiteur, « Mon espace » pour une
+ * personne connectée. Pendant la lecture de la session, la place est réservée sans rien afficher.
+ */
+function HeaderAccount({ light }) {
+  const visitor = useVisitor()
+  if (visitor.state === 'member') {
+    return (
+      <div className="hidden xs:block">
+        <Button variant={light ? 'inverse' : 'primary'} to={visitor.home} icon={LayoutDashboard} iconPosition="left">
+          Mon espace
+        </Button>
+      </div>
+    )
+  }
+  const hidden = visitor.state === 'checking' && 'invisible'
+  return (
+    <>
+      {/* Conteneurs dédiés : la visibilité responsive ne doit pas entrer en conflit avec le display du bouton. */}
+      <div className={cn('hidden lg:block', hidden)} aria-hidden={hidden ? true : undefined}>
+        <Button variant={light ? 'light' : 'secondary'} to={ROUTES.login} tabIndex={hidden ? -1 : undefined}>
+          Se connecter
+        </Button>
+      </div>
+      <div className={cn('hidden xs:block', hidden)} aria-hidden={hidden ? true : undefined}>
+        <Button variant={light ? 'inverse' : 'primary'} to={ROUTES.preRegistration} tabIndex={hidden ? -1 : undefined}>
+          S’inscrire
+        </Button>
+      </div>
+    </>
+  )
+}
+
 /*
  * Header public, fixe.
  * - En haut de page : transparent, posé sur la première section (qui remonte dessous).
@@ -85,6 +119,7 @@ function NavLinks({ light }) {
  * - Au défilement : la barre se détache en capsule flottante de verre dépoli
  *   (marge, rétrécissement, rayon 12, flou et ombre animés).
  * Navigation dès 900 px (« Se connecter » dès 1100 px) ; en dessous : logo, « S'inscrire » (dès 380 px) et menu.
+ * Une personne connectée voit « Mon espace » à la place des deux boutons.
  */
 export function Navbar() {
   const scrolled = useScrolled(24)
@@ -142,17 +177,7 @@ export function Navbar() {
             </nav>
 
             <div className="flex items-center gap-3">
-              {/* Conteneurs dédiés : la visibilité responsive ne doit pas entrer en conflit avec le display du bouton. */}
-              <div className="hidden lg:block">
-                <Button variant={light ? 'light' : 'secondary'} to={ROUTES.login}>
-                  Se connecter
-                </Button>
-              </div>
-              <div className="hidden xs:block">
-                <Button variant={light ? 'inverse' : 'primary'} to={ROUTES.preRegistration}>
-                  S’inscrire
-                </Button>
-              </div>
+              <HeaderAccount light={light} />
               <button
                 ref={toggleRef}
                 type="button"

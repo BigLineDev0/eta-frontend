@@ -13,6 +13,7 @@ import { CourseProgram } from './components/CourseProgram'
 import { CourseSection } from './components/CourseSection'
 import { RelatedCourses } from './components/RelatedCourses'
 import { CheckList } from './components/CheckList'
+import { FiliereBlock, ProgramOnRequest } from './components/FiliereBlock'
 
 export default function CourseDetailPage() {
   const { slug } = useParams()
@@ -42,33 +43,49 @@ export default function CourseDetailPage() {
     )
   }
 
+  // Fiche courte (brochure) : public et admission de la filière tant que la formation n'a pas les siens.
+  const audience = course.audience?.length ? course.audience : (course.filiere?.audience ?? [])
+  const prerequisites = course.prerequisites?.length ? course.prerequisites : (course.filiere?.admission ?? [])
+
   return (
     <>
       <CourseHeader course={course} />
 
       <section className="section-y bg-white">
-        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-12">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col gap-14 lg:col-span-8">
-            <CourseSection title="Présentation">
-              <p className="text-lead text-text">{course.description}</p>
-            </CourseSection>
+            {course.description && (
+              <CourseSection title="Présentation">
+                <p className="text-lead text-text">{course.description}</p>
+              </CourseSection>
+            )}
 
-            <CourseSection title="Ce que vous saurez faire">
-              <CheckList items={course.objectives} />
-            </CourseSection>
+            {course.objectives?.length > 0 && (
+              <CourseSection title="Ce que vous saurez faire">
+                <CheckList items={course.objectives} />
+              </CourseSection>
+            )}
 
             <CourseSection title="Programme">
-              <CourseProgram modules={course.program} />
+              {course.program?.length > 0 ? <CourseProgram modules={course.program} /> : <ProgramOnRequest />}
             </CourseSection>
 
-            <div className="grid gap-10 md:grid-cols-2">
-              <CourseSection title="Pour qui ?" compact>
-                <CheckList items={course.audience} />
-              </CourseSection>
-              <CourseSection title="Prérequis" compact>
-                <CheckList items={course.prerequisites} />
-              </CourseSection>
-            </div>
+            {(audience.length > 0 || prerequisites.length > 0) && (
+              <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+                {audience.length > 0 && (
+                  <CourseSection title="Pour qui ?" compact>
+                    <CheckList items={audience} />
+                  </CourseSection>
+                )}
+                {prerequisites.length > 0 && (
+                  <CourseSection title={course.prerequisites?.length ? 'Prérequis' : 'Conditions d’admission'} compact>
+                    <CheckList items={prerequisites} />
+                  </CourseSection>
+                )}
+              </div>
+            )}
+
+            {course.filiere && <FiliereBlock filiere={course.filiere} />}
           </div>
 
           <div className="lg:col-span-4">

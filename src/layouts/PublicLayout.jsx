@@ -1,27 +1,14 @@
-import { Outlet, useMatches, useNavigation } from 'react-router-dom'
+import { Outlet, useMatches } from 'react-router-dom'
 import { SmoothScrollProvider } from '@/animations/SmoothScrollProvider'
 import { FinalCta } from '@/components/layout/FinalCta'
+import { FloatingHelp } from '@/components/layout/FloatingHelp'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
-import { cn } from '@/utils/cn'
-
-/** Barre de progression pendant le chargement d'une page (code splitting). */
-function NavigationProgress() {
-  const navigation = useNavigation()
-  const loading = navigation.state === 'loading'
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        'fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-orange-500 transition-transform duration-500 ease-out-soft',
-        loading ? 'scale-x-75' : 'scale-x-0 duration-150',
-      )}
-    />
-  )
-}
+import { RouteProgress } from '@/components/common/Loaders'
 
 /**
- * Layout du site public : lien d'évitement, header fixe, contenu, CTA final, footer.
+ * Layout du site public : lien d'évitement, header fixe, contenu, CTA final, footer, boutons
+ * flottants (remonter en haut, orientation).
  * Une route peut masquer le CTA final avec `handle: { hideFinalCta: true }`.
  */
 export function PublicLayout() {
@@ -36,13 +23,14 @@ export function PublicLayout() {
       >
         Aller au contenu
       </a>
-      <NavigationProgress />
+      <RouteProgress />
       <Navbar />
       <main id="contenu" tabIndex={-1} className="pt-20 outline-none">
         <Outlet />
       </main>
       {!hideFinalCta && <FinalCta />}
       <Footer />
+      <FloatingHelp />
     </SmoothScrollProvider>
   )
 }

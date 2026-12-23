@@ -4,11 +4,11 @@ import { Logo } from '@/components/common/Logo'
 import { SocialIcon } from '@/components/common/SocialIcon'
 import { Container } from '@/components/ui/Container'
 import { ROUTES } from '@/config/routes'
-import { CONTACT, HELP_NAV, LEGAL_NAV, MAIN_NAV, SITE, SOCIAL_LINKS } from '@/config/site'
-import { useCourses } from '@/hooks/useCourses'
+import { HELP_NAV, LEGAL_NAV, MAIN_NAV, SITE, SOCIAL_LINKS } from '@/config/site'
+import { useSiteContent } from '@/hooks/useSiteContent'
+import { useCourseFilters, useCourses } from '@/hooks/useCourses'
 
 const CURRENT_YEAR = new Date().getFullYear()
-const PUBLISHED_SOCIAL_LINKS = SOCIAL_LINKS.filter((social) => social.url)
 
 const linkClasses = 'rounded-sm text-small text-blue-200 transition-colors hover:text-white'
 
@@ -40,18 +40,29 @@ function ContactLine({ icon: Icon, label, value, href }) {
 
 /** Pied de page (brief) : fond bleu académique, logo blanc officiel. */
 export function Footer() {
+  const { contact: CONTACT, social, newsCount } = useSiteContent()
+  const publishedSocialLinks = SOCIAL_LINKS.map((link) => ({ ...link, url: social.find((item) => item.id === link.id)?.url })).filter(
+    (link) => link.url,
+  )
+  const helpNav = newsCount > 0 ? [{ label: 'Actualités et événements', to: ROUTES.news }, ...HELP_NAV] : HELP_NAV
   const { data: courses } = useCourses({ featured: true })
+  // Filières du catalogue (brochure) ; à défaut, les formations mises en avant.
+  const { data: filters } = useCourseFilters()
+  const filieres = (filters?.categories ?? []).filter((item) => item.coursesCount > 0)
+  const links = filieres.length
+    ? filieres.map((item) => ({ id: item.id, label: item.label, to: ROUTES.filiere(item.id) }))
+    : (courses ?? []).map((course) => ({ id: course.id, label: course.title, to: ROUTES.courseDetail(course.slug) }))
 
   return (
     <footer className="on-dark bg-blue-800 text-white">
-      <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-20">
+      <Container className="grid grid-cols-1 gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-20">
         <div className="flex flex-col gap-5 sm:col-span-2 lg:col-span-4 lg:pr-8">
           <Logo variant="white" />
           <p className="font-display text-h4 font-bold text-white">{SITE.tagline}</p>
           <p className="max-w-[40ch] text-small text-blue-200">{SITE.description}</p>
-          {PUBLISHED_SOCIAL_LINKS.length > 0 && (
+          {publishedSocialLinks.length > 0 && (
             <ul className="flex items-center gap-2" aria-label="Réseaux sociaux">
-              {PUBLISHED_SOCIAL_LINKS.map((social) => (
+              {publishedSocialLinks.map((social) => (
                 <li key={social.id}>
                   <a
                     href={social.url}
@@ -77,7 +88,7 @@ export function Footer() {
                 </Link>
               </li>
             ))}
-            {HELP_NAV.map((item) => (
+            {helpNav.map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className={linkClasses}>
                   {item.label}
@@ -89,10 +100,10 @@ export function Footer() {
 
         <FooterColumn title="Formations" className="lg:col-span-3">
           <ul className="flex flex-col gap-3">
-            {(courses ?? []).map((course) => (
-              <li key={course.id}>
-                <Link to={ROUTES.courseDetail(course.slug)} className={linkClasses}>
-                  {course.title}
+            {links.map((link) => (
+              <li key={link.id}>
+                <Link to={link.to} className={linkClasses}>
+                  {link.label}
                 </Link>
               </li>
             ))}
@@ -112,6 +123,12 @@ export function Footer() {
               label="Téléphone"
               value={CONTACT.phone}
               href={CONTACT.phone && `tel:${CONTACT.phone.replace(/\s/g, '')}`}
+            />
+            <ContactLine
+              icon={Phone}
+              label="Autre numéro"
+              value={CONTACT.secondaryPhone}
+              href={CONTACT.secondaryPhone && `tel:${CONTACT.secondaryPhone.replace(/\s/g, '')}`}
             />
             <ContactLine icon={Mail} label="E-mail" value={CONTACT.email} href={CONTACT.email && `mailto:${CONTACT.email}`} />
             <ContactLine icon={Clock} label="Horaires d’accueil" value={CONTACT.openingHours} />

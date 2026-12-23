@@ -8,12 +8,14 @@ import { Meter } from '@/components/app/Meter'
 import { Panel } from '@/components/app/Panel'
 import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { StatTile } from '@/components/app/StatTile'
+import { env } from '@/config/env'
 import { SPACE_ROUTES } from '@/config/routes'
 import { courseBySlug, LEARNERS, PROMOTIONS, SESSIONS } from '@/demo/fixtures'
 import { financeSummary, monthlyFinance, promotionAttendanceRate, sessionOf } from '@/demo/selectors'
 import { formatMonth, formatMonthShort } from '@/demo/time'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { formatFcfa } from '@/utils/format'
+import { LiveSteeringPage } from './TeamSteeringLive'
 import { useTeamSpace } from './useTeamSpace'
 
 const COURSE_SLUGS = [...new Set(SESSIONS.map((session) => session.courseSlug))]
@@ -45,6 +47,10 @@ function Figure({ value, label, to }) {
 }
 
 export default function TeamSteeringPage() {
+  return env.liveSpaces ? <LiveSteeringPage /> : <DemoSteeringPage />
+}
+
+function DemoSteeringPage() {
   useDocumentMeta({ title: 'Pilotage · Espace équipe' })
   const { state } = useTeamSpace()
   const [course, setCourse] = useState('all')
@@ -97,9 +103,8 @@ export default function TeamSteeringPage() {
   return (
     <div className="flex flex-col gap-6">
       <SpaceHeader
-        eyebrow="Pilotage"
         title="Vue d’ensemble de l’académie"
-        description="Effectifs, assiduité, encaissements et admissions, calculés à partir des données d’exemple du prototype."
+        meta="Effectifs, assiduité, encaissements et admissions, calculés à partir des données d’exemple du prototype."
       />
 
       <FilterTabs
@@ -112,9 +117,9 @@ export default function TeamSteeringPage() {
         ]}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Apprenants en formation" value={view.active.length} hint={`${view.learners.length} inscrits depuis l’ouverture`} />
-        <StatTile label="Assiduité moyenne" value={formatPercent(view.meanAttendance)} hint="Promotions en cours" />
+        <StatTile label="Assiduité moyenne" value={formatPercent(view.meanAttendance)} hint="Sessions en cours" />
         <StatTile
           label="Taux de recouvrement"
           value={formatPercent(view.finance.recoveryRate)}
@@ -125,8 +130,8 @@ export default function TeamSteeringPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Panel
-          title="Encaissements"
-          description="Montants encaissés et attendus par mois, en francs CFA. Mois en cours arrêté à aujourd’hui."
+          title="Encaissements, 6 derniers mois"
+
           className="lg:col-span-2"
           action={{ label: 'Finances', to: SPACE_ROUTES.team.finance }}
         >
@@ -141,7 +146,7 @@ export default function TeamSteeringPage() {
             ]}
           />
         </Panel>
-        <Panel title="Points d’attention" description="À suivre avec les responsables">
+        <Panel title="Points d’attention">
           <div className="flex flex-col divide-y divide-line">
             <Figure value={view.alerts.length} label="Alertes de suivi actives" to={SPACE_ROUTES.team.followUp} />
             <Figure value={view.finance.late.length} label="Échéances en retard" to={SPACE_ROUTES.team.finance} />
@@ -170,7 +175,7 @@ export default function TeamSteeringPage() {
           <BarList label="Effectifs par formation" items={headcount} highlight={course === 'all' ? undefined : course} />
         </Panel>
         <Panel
-          title="Assiduité par promotion"
+          title="Assiduité par session"
           description="Présences et retards sur les séances saisies"
           className="lg:col-span-2 xl:col-span-1"
         >
@@ -187,7 +192,7 @@ export default function TeamSteeringPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-small text-muted">Aucune promotion en cours pour cette formation.</p>
+            <p className="text-small text-muted">Aucune session en cours pour cette formation.</p>
           )}
         </Panel>
       </div>

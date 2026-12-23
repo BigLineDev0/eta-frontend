@@ -10,6 +10,9 @@
 @import './fonts.css';
 @import 'lenis/dist/lenis.css';
 
+/* Écrans bas (portables 768 px) : navigation latérale resserrée pour tenir sans défiler */
+@custom-variant short (@media (height < 820px));
+
 @theme {
   /* ---------- Couleurs (charte + DS) ---------- */
   --color-*: initial;
@@ -258,4 +261,16 @@
 /* Chiffres tabulaires (DS) */
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Navigation latérale : si la place manque, elle glisse sans barre visible et s'estompe au bord */
+@utility nav-fade {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, black 8px calc(100% - 8px), transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

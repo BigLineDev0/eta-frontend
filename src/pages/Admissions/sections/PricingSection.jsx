@@ -6,12 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ROUTES } from '@/config/routes'
-import { COURSES } from '@/data/courses'
+import { useCourses } from '@/hooks/useCourses'
 import { formatFcfa } from '@/utils/format'
-
-const PRICED = COURSES.filter((course) => course.pricing)
-const ON_REQUEST = COURSES.filter((course) => !course.pricing)
-const REFERENCE = PRICED[0]?.pricing
 
 function CourseLinks({ courses }) {
   return (
@@ -36,6 +32,11 @@ function CourseLinks({ courses }) {
 
 /** Tarifs en vigueur (données du catalogue) : section bleu nuit, cartes en verre dépoli. */
 export function PricingSection() {
+  const { data: courses } = useCourses()
+  const priced = (courses ?? []).filter((course) => course.pricing)
+  const onRequest = (courses ?? []).filter((course) => !course.pricing)
+  const reference = priced[0]?.pricing
+
   return (
     <section
       id="tarifs"
@@ -56,33 +57,33 @@ export function PricingSection() {
           />
         </Reveal>
 
-        <RevealGroup stagger={0.12} className="mt-12 grid gap-5 lg:grid-cols-12 lg:gap-6">
-          {REFERENCE && (
+        <RevealGroup stagger={0.12} className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+          {reference && (
             <RevealItem className="glass-dark flex flex-col gap-8 rounded-xl p-7 md:p-9 lg:col-span-7">
               <div className="flex flex-col gap-2">
                 <p className="text-overline font-semibold tracking-[0.12em] text-orange-400 uppercase">Formations professionnelles</p>
                 <h3 className="text-h3 font-semibold text-white">Un parcours complet, réglé mois par mois.</h3>
               </div>
 
-              <dl className="grid gap-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1 rounded-lg border border-white/12 bg-white/5 p-5">
                   <dt className="text-small text-blue-200">Frais d’inscription</dt>
-                  <dd className="font-display text-h2 font-extrabold text-white tabular">{formatFcfa(REFERENCE.registrationFee)}</dd>
+                  <dd className="font-display text-h2 font-extrabold text-white tabular">{formatFcfa(reference.registrationFee)}</dd>
                   <dd className="text-caption text-blue-200">Réglés une seule fois</dd>
                 </div>
                 <div className="flex flex-col gap-1 rounded-lg border border-orange-400/40 bg-orange-500/10 p-5">
                   <dt className="text-small text-blue-200">Mensualité</dt>
-                  <dd className="font-display text-h2 font-extrabold text-white tabular">{formatFcfa(REFERENCE.monthlyFee)}</dd>
+                  <dd className="font-display text-h2 font-extrabold text-white tabular">{formatFcfa(reference.monthlyFee)}</dd>
                   <dd className="text-caption text-blue-200">Par mois de formation</dd>
                 </div>
               </dl>
 
               <p className="flex items-center gap-3 text-small text-blue-100">
                 <CalendarRange className="size-5 shrink-0 text-orange-400" aria-hidden="true" />
-                Durée habituelle : {PRICED[0].duration}
+                Durée habituelle : {priced[0].duration}
               </p>
 
-              <CourseLinks courses={PRICED} />
+              <CourseLinks courses={priced} />
             </RevealItem>
           )}
 
@@ -95,7 +96,7 @@ export function PricingSection() {
               Le contenu et le rythme de ces accompagnements se définissent avec vous. Le tarif vous est communiqué une fois la formule
               arrêtée ensemble.
             </p>
-            <CourseLinks courses={ON_REQUEST} />
+            <CourseLinks courses={onRequest} />
             <Button variant="inverse" to={ROUTES.contact} icon={MessageCircle} iconPosition="left" className="mt-auto self-start">
               Demander un tarif
             </Button>

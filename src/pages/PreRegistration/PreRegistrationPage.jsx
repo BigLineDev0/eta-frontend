@@ -7,10 +7,7 @@ import { AdmissionSteps } from './AdmissionSteps'
 import { PreRegistrationForm } from './PreRegistrationForm'
 
 export default function PreRegistrationPage() {
-  useDocumentMeta({
-    title: 'Préinscription',
-    description: 'Préinscrivez-vous à une formation ELITE TECH ACADEMY : l’équipe des admissions étudie votre demande et vous recontacte.',
-  })
+  useDocumentMeta({ page: 'preRegistration' })
 
   return (
     <>
@@ -21,7 +18,7 @@ export default function PreRegistrationPage() {
         image={{ src: banner, position: 'center 30%' }}
       />
       <section className="section-y bg-white">
-        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-8">
             <PreRegistrationForm />
           </Reveal>

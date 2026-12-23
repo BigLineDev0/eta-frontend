@@ -9,7 +9,7 @@ import { TestimonialsSection } from './sections/TestimonialsSection'
 
 /** Page d'accueil. Le CTA final et le footer sont fournis par le layout. */
 export default function HomePage() {
-  useDocumentMeta()
+  useDocumentMeta({ page: 'home' })
 
   return (
     <>

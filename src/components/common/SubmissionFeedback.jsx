@@ -1,6 +1,6 @@
 import { CircleCheck, Mail, Phone } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { CONTACT } from '@/config/site'
+import { useSiteContent } from '@/hooks/useSiteContent'
 
 /**
  * Écran affiché après la soumission d'un formulaire.
@@ -9,6 +9,7 @@ import { CONTACT } from '@/config/site'
  *   du visiteur (`result.mailto`), qui finalise l'envoi en un clic.
  */
 export function SubmissionFeedback({ result, successTitle, successText, onReset, resetLabel = 'Envoyer une autre demande', children }) {
+  const CONTACT = useSiteContent().contact
   const delivered = result?.delivered
 
   return (
@@ -20,6 +21,11 @@ export function SubmissionFeedback({ result, successTitle, successText, onReset,
         <>
           <h2 className="text-h3 font-semibold text-blue-800">{successTitle}</h2>
           <p className="text-body text-muted">{successText}</p>
+          {result?.reference && (
+            <p className="text-small text-text">
+              Numéro de votre demande : <strong className="font-semibold text-blue-800 tabular">{result.reference}</strong>
+            </p>
+          )}
         </>
       ) : (
         <>

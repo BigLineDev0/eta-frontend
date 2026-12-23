@@ -7,11 +7,7 @@ import { PrinciplesSection } from './sections/PrinciplesSection'
 import { SupportSection } from './sections/SupportSection'
 
 export default function PedagogyPage() {
-  useDocumentMeta({
-    title: 'Notre pédagogie',
-    description:
-      'Méthode, déroulement des formations, suivi individuel, prévention du décrochage et attestations vérifiables : la pédagogie de ELITE TECH ACADEMY.',
-  })
+  useDocumentMeta({ page: 'pedagogy' })
 
   return (
     <>

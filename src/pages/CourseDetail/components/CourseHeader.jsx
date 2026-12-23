@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { preRegistrationFor, ROUTES } from '@/config/routes'
-import { getCategoryLabel, getModeLabel } from '@/services/courseService'
+import { categoryLabelOf, getModeLabel } from '@/services/courseService'
 
 function Fact({ icon: Icon, label, value }) {
   return (
@@ -29,11 +29,18 @@ export function CourseHeader({ course }) {
         <m.div variants={staggerContainer(0.07)} initial="hidden" animate="visible" className="flex max-w-[800px] flex-col gap-5">
           <m.div variants={fadeUp}>
             <Breadcrumb
-              items={[{ label: 'Accueil', to: ROUTES.home }, { label: 'Formations', to: ROUTES.courses }, { label: course.title }]}
+              items={[
+                { label: 'Accueil', to: ROUTES.home },
+                { label: 'Formations', to: ROUTES.courses },
+                ...(course.filiere ? [{ label: course.filiere.label, to: ROUTES.filiere(course.filiere.id) }] : []),
+                { label: course.title },
+              ]}
             />
           </m.div>
-          <m.div variants={fadeUp}>
-            <Badge tone="info">{getCategoryLabel(course.category)}</Badge>
+          <m.div variants={fadeUp} className="flex flex-wrap items-center gap-2">
+            <Badge tone="info">{categoryLabelOf(course)}</Badge>
+            {course.formatLabel && <Badge tone="accent">{course.formatLabel}</Badge>}
+            {course.code && <span className="text-caption font-semibold text-muted tabular">Réf. {course.code}</span>}
           </m.div>
           <m.h1 variants={fadeUp} className="font-display text-h1 font-extrabold text-blue-800">
             {course.title}
@@ -42,9 +49,13 @@ export function CourseHeader({ course }) {
             {course.summary}
           </m.p>
           <m.dl variants={fadeUp} className="mt-2 flex flex-wrap gap-x-8 gap-y-4">
-            <Fact icon={Clock} label="Durée indicative" value={course.duration ?? 'Selon vos besoins'} />
+            <Fact
+              icon={Clock}
+              label="Durée indicative"
+              value={course.duration ? `${course.duration}${course.hours ? ` · ${course.hours} h` : ''}` : 'Selon vos besoins'}
+            />
             <Fact icon={MapPin} label="Modalités" value={course.deliveryModes.map(getModeLabel).join(', ')} />
-            <Fact icon={GraduationCap} label="Niveau" value={course.level} />
+            {course.level && <Fact icon={GraduationCap} label="Niveau" value={course.level} />}
           </m.dl>
           <m.div variants={fadeUp} className="mt-3 flex flex-col gap-3 xs:flex-row">
             <Button to={preRegistrationFor(course.slug)} size="lg" icon={ArrowRight}>

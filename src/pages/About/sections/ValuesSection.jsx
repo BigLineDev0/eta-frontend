@@ -9,7 +9,10 @@ export function ValuesSection() {
   return (
     <section aria-labelledby="values-title" className="section-y bg-white">
       <Container>
-        <RevealGroup as="ul" className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <RevealGroup
+          as="ul"
+          className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4"
+        >
           <Reveal as="li" className="flex flex-col justify-center gap-4 bg-blue-800 p-8 sm:col-span-2 lg:col-span-1">
             <SectionHeading
               id="values-title"

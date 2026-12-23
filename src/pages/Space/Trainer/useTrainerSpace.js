@@ -1,7 +1,7 @@
 import { useDemo } from '@/demo/demoContext'
 import { promotionsOfTrainer, sessionOf, trainerById } from '@/demo/selectors'
 
-/** Contexte du formateur connecté : ses promotions (en cours et clôturées). */
+/** Contexte du formateur connecté : ses sessions (en cours et clôturées). */
 export function useTrainerSpace() {
   const demo = useDemo()
   const trainer = trainerById(demo.profile.personId)

@@ -7,21 +7,22 @@ import { HelpCard } from '@/components/common/HelpCard'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Container } from '@/components/ui/Container'
 import { controlClasses } from '@/components/ui/form/controlClasses'
-import { FAQ, FAQ_CATEGORIES } from '@/data/faq'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
+import { useSiteContent } from '@/hooks/useSiteContent'
 import { cn } from '@/utils/cn'
 import { normalizeText } from '@/utils/format'
 
 /** Données structurées FAQPage (résultats enrichis des moteurs de recherche). */
-const STRUCTURED_DATA = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: { '@type': 'Answer', text: item.answer },
-  })),
-})
+const structuredData = (faq) =>
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  })
 
 const SECTION_OFFSET = 112
 const sectionId = (categoryId) => `faq-${categoryId}-rubrique`
@@ -57,25 +58,24 @@ function useActiveCategory(categoryIds) {
 }
 
 export default function FaqPage() {
-  useDocumentMeta({
-    title: 'Questions fréquentes',
-    description:
-      'Formations, admission, tarifs, suivi pédagogique, attestations : les réponses aux questions les plus posées sur ELITE TECH ACADEMY.',
-  })
+  useDocumentMeta({ page: 'faq' })
 
+  const { faq, faqCategories } = useSiteContent()
   const lenis = useSmoothScroll()
   const [query, setQuery] = useState('')
   const searching = normalizeText(query).length > 1
 
   const groups = useMemo(() => {
     const needle = normalizeText(query)
-    return FAQ_CATEGORIES.map((category) => ({
-      ...category,
-      items: FAQ.filter(
-        (item) => item.category === category.id && (!searching || normalizeText(`${item.question} ${item.answer}`).includes(needle)),
-      ),
-    })).filter((group) => group.items.length > 0)
-  }, [query, searching])
+    return faqCategories
+      .map((category) => ({
+        ...category,
+        items: faq.filter(
+          (item) => item.category === category.id && (!searching || normalizeText(`${item.question} ${item.answer}`).includes(needle)),
+        ),
+      }))
+      .filter((group) => group.items.length > 0)
+  }, [faq, faqCategories, query, searching])
 
   const categoryIds = useMemo(() => groups.map((group) => group.id), [groups])
   const [active, setActive] = useActiveCategory(categoryIds)
@@ -91,7 +91,7 @@ export default function FaqPage() {
 
   return (
     <>
-      <script type="application/ld+json">{STRUCTURED_DATA}</script>
+      <script type="application/ld+json">{structuredData(faq)}</script>
       <PageHeader
         eyebrow="Questions fréquentes"
         pageLabel="FAQ"
@@ -126,7 +126,7 @@ export default function FaqPage() {
       </PageHeader>
 
       <section aria-label="Questions par rubrique" className="section-y bg-white">
-        <Container className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <Container className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <aside className="lg:col-span-4">
             <div className="flex flex-col gap-8 lg:sticky lg:top-32">
               <nav aria-label="Rubriques de la FAQ">

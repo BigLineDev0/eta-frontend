@@ -10,9 +10,12 @@ import { mockResponse } from './api/mock'
 /**
  * Demandes entrantes : contact et préinscription (cahier des charges ADM-001).
  *
- * Tant que le backend n'est pas branché (VITE_USE_MOCK_DATA=true), rien n'est stocké :
- * la réponse porte `delivered: false` et un lien `mailto` pré-rempli vers l'adresse
- * de l'académie, que l'interface propose au visiteur pour finaliser l'envoi.
+ * En mode données locales (VITE_USE_MOCK_DATA=true), rien n'est stocké : la réponse porte
+ * `delivered: false` et un lien `mailto` pré-rempli vers l'adresse de l'académie, que l'interface
+ * propose au visiteur pour finaliser l'envoi.
+ *
+ * Avec l'API : la demande est enregistrée (`delivered: true`, numéro de demande pour la
+ * préinscription). La conversion de casse et le jeton CSRF sont gérés par le client.
  */
 
 const labelOf = (options, value) => options.find((option) => option.value === value || option.id === value)?.label ?? value
@@ -20,10 +23,9 @@ const labelOf = (options, value) => options.find((option) => option.value === va
 const emailHandoff = (mail) =>
   mockResponse({ delivered: false, mode: 'email', mailto: buildMailto({ to: CONTACT.email, ...mail }) }, { delay: env.mockDelayMs })
 
-/** Convertit les clés camelCase du formulaire en snake_case attendu par Django REST. */
-function toSnakeCase(payload) {
-  return Object.fromEntries(Object.entries(payload).map(([key, value]) => [key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), value]))
-}
+/** Champs facultatifs vides : non envoyés (l'API les traite comme absents). */
+const compact = (payload) =>
+  Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== '' && value !== null && value !== undefined))
 
 export async function sendContactMessage(payload) {
   if (env.useMockData) {
@@ -37,7 +39,7 @@ export async function sendContactMessage(payload) {
       ],
     })
   }
-  const { data } = await apiClient.post(ENDPOINTS.leads.contact, toSnakeCase(payload))
+  const { data } = await apiClient.post(ENDPOINTS.admissions.contact, compact(payload))
   return { delivered: true, mode: 'api', ...data }
 }
 
@@ -60,6 +62,14 @@ export async function submitPreRegistration(payload) {
       ],
     })
   }
-  const { data } = await apiClient.post(ENDPOINTS.leads.preRegistration, toSnakeCase(payload))
-  return { delivered: true, mode: 'api', ...data }
+  const { deliveryMode, preferredSession, ...rest } = payload
+  const body = compact({ ...rest, preferredMode: deliveryMode, preferredSession: preferredSession ? Number(preferredSession) : null })
+  try {
+    const { data } = await apiClient.post(ENDPOINTS.admissions.application, body)
+    return { delivered: true, mode: 'api', ...data }
+  } catch (error) {
+    // Le champ du formulaire s'appelle `deliveryMode` : l'erreur de l'API s'y affiche.
+    if (error?.fieldErrors?.preferredMode) error.fieldErrors.deliveryMode = error.fieldErrors.preferredMode
+    throw error
+  }
 }

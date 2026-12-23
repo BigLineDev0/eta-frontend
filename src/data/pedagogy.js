@@ -41,7 +41,7 @@ export const PEDAGOGY_PRINCIPLES = [
 export const LEARNING_JOURNEY = [
   {
     title: 'Intégration',
-    text: 'Vous rejoignez votre promotion : planning des séances, rencontre avec vos formateurs, accès aux supports.',
+    text: 'Vous rejoignez votre session : planning des séances, rencontre avec vos formateurs, accès aux supports.',
   },
   {
     title: 'Apprentissage',

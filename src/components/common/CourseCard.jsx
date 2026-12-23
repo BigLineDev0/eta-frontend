@@ -1,10 +1,10 @@
 import { m } from 'framer-motion'
-import { ArrowRight, Clock, MapPin } from 'lucide-react'
+import { ArrowRight, Clock, GraduationCap, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cardHover } from '@/animations/variants'
 import { Media } from '@/components/ui/Media'
 import { ROUTES } from '@/config/routes'
-import { getCategoryLabel, getModeLabel } from '@/services/courseService'
+import { categoryLabelOf, getModeLabel } from '@/services/courseService'
 import { DynamicIcon } from './icons'
 
 /**
@@ -37,7 +37,17 @@ export function CourseCard({ course, headingLevel = 'h3' }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <p className="text-overline font-semibold tracking-[0.12em] text-blue-600 uppercase">{getCategoryLabel(course.category)}</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-overline font-semibold tracking-[0.12em] text-blue-600 uppercase">
+          <span>{categoryLabelOf(course)}</span>
+          {course.formatLabel && (
+            <>
+              <span aria-hidden="true" className="text-line-strong">
+                ·
+              </span>
+              <span className="text-orange-700">{course.formatLabel}</span>
+            </>
+          )}
+        </p>
         <Heading className="text-h3 font-semibold text-blue-800">
           <Link to={ROUTES.courseDetail(course.slug)} className="rounded-sm after:absolute after:inset-0 after:content-['']">
             {course.title}
@@ -50,6 +60,13 @@ export function CourseCard({ course, headingLevel = 'h3' }) {
             <li className="flex items-center gap-2">
               <Clock className="size-3.5 text-blue-600" aria-hidden="true" />
               Durée indicative : {course.duration}
+              {course.hours ? ` · ${course.hours} h` : ''}
+            </li>
+          )}
+          {course.level && (
+            <li className="flex items-center gap-2">
+              <GraduationCap className="size-3.5 text-blue-600" aria-hidden="true" />
+              {course.level}
             </li>
           )}
           <li className="flex items-center gap-2">

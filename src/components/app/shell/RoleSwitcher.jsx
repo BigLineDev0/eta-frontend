@@ -1,10 +1,11 @@
 import { AnimatePresence, m } from 'framer-motion'
 import { Check, ChevronDown, Repeat2 } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EASE_OUT } from '@/animations/variants'
 import { useDemo } from '@/demo/demoContext'
 import { DEMO_PROFILES } from '@/demo/profiles'
+import { useDismiss } from '@/hooks/useDismiss'
 import { cn } from '@/utils/cn'
 import { Avatar } from '../Avatar'
 
@@ -16,17 +17,8 @@ export function RoleSwitcher({ className }) {
   const rootRef = useRef(null)
   const menuId = useId()
 
-  useEffect(() => {
-    if (!open) return undefined
-    const onPointer = (event) => !rootRef.current?.contains(event.target) && setOpen(false)
-    const onKey = (event) => event.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(rootRef, open, close)
 
   const choose = (next) => {
     setOpen(false)
@@ -45,8 +37,8 @@ export function RoleSwitcher({ className }) {
         onClick={() => setOpen((value) => !value)}
         className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-white px-3 text-small font-medium text-text transition-colors hover:border-line-strong hover:text-blue-800"
       >
-        <Repeat2 className="size-4 text-orange-500" aria-hidden="true" />
-        <span className="hidden sm:inline">Voir en tant que</span>
+        <Repeat2 className="size-4 text-muted" aria-hidden="true" />
+        <span className="hidden xl:inline">Voir en tant que</span>
         <span className="font-semibold text-blue-800">{profile.short}</span>
         <ChevronDown className={cn('size-4 text-muted transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>

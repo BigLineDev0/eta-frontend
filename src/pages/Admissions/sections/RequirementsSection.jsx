@@ -4,7 +4,8 @@ import { Reveal } from '@/animations/Reveal'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ROUTES } from '@/config/routes'
-import { COURSES, DELIVERY_MODES } from '@/data/courses'
+import { DELIVERY_MODES } from '@/data/courses'
+import { useCourses } from '@/hooks/useCourses'
 
 const modeLabel = (id) => DELIVERY_MODES.find((mode) => mode.id === id)?.label ?? id
 const durationOf = (course) => course.duration ?? 'Selon vos besoins'
@@ -21,6 +22,9 @@ const COLUMNS = [
  * fiches empilées en dessous pour rester lisible sans défilement horizontal.
  */
 export function RequirementsSection() {
+  const { data } = useCourses()
+  const courses = data ?? []
+
   return (
     <section aria-labelledby="requirements-title" className="section-y bg-white">
       <Container>
@@ -49,7 +53,7 @@ export function RequirementsSection() {
               </tr>
             </thead>
             <tbody>
-              {COURSES.map((course) => (
+              {courses.map((course) => (
                 <tr key={course.id} className="border-t border-line transition-colors hover:bg-surface/60">
                   <th scope="row" className="px-6 py-5 font-semibold">
                     <Link
@@ -71,8 +75,8 @@ export function RequirementsSection() {
           </table>
         </Reveal>
 
-        <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:hidden">
-          {COURSES.map((course) => (
+        <ul className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden">
+          {courses.map((course) => (
             <Reveal as="li" key={course.id} className="flex flex-col gap-4 rounded-xl border border-line p-6">
               <Link
                 to={ROUTES.courseDetail(course.slug)}

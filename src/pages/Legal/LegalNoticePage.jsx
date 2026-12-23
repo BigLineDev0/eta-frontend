@@ -1,7 +1,9 @@
-import { CONTACT, SITE } from '@/config/site'
+import { SITE } from '@/config/site'
+import { useSiteContent } from '@/hooks/useSiteContent'
 import { LegalPage } from './LegalPage'
 
-const SECTIONS = [
+/** Rubriques, avec les coordonnées publiées dans les paramètres de l'académie. */
+const sections = (CONTACT) => [
   {
     title: 'Éditeur du site',
     paragraphs: [
@@ -39,11 +41,12 @@ const SECTIONS = [
 ]
 
 export default function LegalNoticePage() {
+  const { contact } = useSiteContent()
   return (
     <LegalPage
       title="Mentions légales"
       description={`Informations légales relatives à l’éditeur et à l’utilisation du site ${SITE.name}.`}
-      sections={SECTIONS}
+      sections={sections(contact)}
     />
   )
 }

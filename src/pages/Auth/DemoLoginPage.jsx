@@ -35,7 +35,7 @@ export default function DemoLoginPage() {
 
   return (
     <section className="relative -mt-20 bg-surface pt-20">
-      <Container className="grid gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-16 lg:py-20">
+      <Container className="grid grid-cols-1 gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-16 lg:py-20">
         <Reveal className="flex flex-col gap-6 lg:col-span-5">
           <Breadcrumb items={[{ label: 'Accueil', to: ROUTES.home }, { label: 'Espaces personnels' }]} />
           <p className="inline-flex items-center gap-2 self-start rounded-sm bg-orange-100 px-2.5 py-1 text-caption font-semibold text-orange-700">
@@ -60,7 +60,7 @@ export default function DemoLoginPage() {
           {GROUPS.map((group) => (
             <div key={group.title} className="flex flex-col gap-3">
               <h2 className="text-overline font-semibold tracking-[0.12em] text-muted uppercase">{group.title}</h2>
-              <RevealGroup as="ul" stagger={0.06} className="grid gap-3 md:grid-cols-2">
+              <RevealGroup as="ul" stagger={0.06} className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {DEMO_PROFILES.filter((profile) => group.spaces.includes(profile.space)).map((profile) => (
                   <RevealItem as="li" key={profile.id} className="flex">
                     <button

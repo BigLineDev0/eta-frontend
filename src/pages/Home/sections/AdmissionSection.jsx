@@ -27,7 +27,7 @@ export function AdmissionSection() {
           </Reveal>
         </div>
 
-        <RevealGroup as="ol" className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        <RevealGroup as="ol" className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
           {ADMISSION_STEPS.map((step, index) => (
             <RevealItem as="li" key={step.title} className="flex flex-col gap-4 rounded-lg border border-line bg-white p-6 shadow-sm">
               <span className="grid size-10 place-items-center rounded-full bg-blue-800 text-small font-bold text-white tabular">

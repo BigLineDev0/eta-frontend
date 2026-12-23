@@ -13,7 +13,7 @@ const ACTOR_TONES = {
   academy: 'bg-blue-800 text-white',
 }
 
-/** Parcours d'admission en six étapes, avec qui agit à chaque étape. */
+/** Parcours d'admission en quatre étapes, avec qui agit à chaque étape. */
 export function ProcessSection() {
   return (
     <section aria-labelledby="process-title" className="section-y bg-white">
@@ -27,7 +27,7 @@ export function ProcessSection() {
           />
         </Reveal>
 
-        <RevealGroup as="ol" stagger={0.08} className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <RevealGroup as="ol" stagger={0.08} className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {ADMISSION_PROCESS.map((step, index) => (
             <RevealItem
               as="li"

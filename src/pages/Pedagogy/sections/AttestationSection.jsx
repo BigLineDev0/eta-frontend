@@ -14,12 +14,12 @@ import { ATTESTATION } from '@/data/pedagogy'
 export function AttestationSection() {
   return (
     <section aria-labelledby="attestation-title" className="section-y bg-white">
-      <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="flex flex-col gap-8 lg:col-span-6">
           <SectionHeading id="attestation-title" eyebrow={ATTESTATION.eyebrow} title={ATTESTATION.title} description={ATTESTATION.text} />
           <div className="flex flex-col gap-4">
             <p className="text-small font-semibold text-text">Conditions de délivrance</p>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {ATTESTATION.conditions.map((condition) => (
                 <li key={condition} className="flex items-start gap-3 text-body text-text">
                   <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-blue-100 text-blue-800">

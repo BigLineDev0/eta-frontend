@@ -9,6 +9,7 @@ import { formatGrade, formatPercent } from '@/components/app/format'
 import { Meter } from '@/components/app/Meter'
 import { Panel } from '@/components/app/Panel'
 import { StatusPill } from '@/components/app/StatusPill'
+import { env } from '@/config/env'
 import { SPACE_ROUTES } from '@/config/routes'
 import {
   ASSIGNMENT_TYPES,
@@ -27,9 +28,15 @@ import {
 import { formatDateShort, formatDayShort } from '@/demo/time'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { formatFcfa } from '@/utils/format'
+import { LiveLearnerPage } from './TeamLearnersLive'
 import { useTeamSpace } from './useTeamSpace'
 
 export default function TeamLearnerPage() {
+  return env.liveSpaces ? <LiveLearnerPage /> : <DemoLearnerPage />
+}
+
+/** Prototype : dossier d'un apprenant de démonstration. */
+function DemoLearnerPage() {
   const { id } = useParams()
   const { state, role } = useTeamSpace()
   const learner = learnerById(id)
@@ -58,7 +65,7 @@ export default function TeamLearnerPage() {
         Apprenants
       </Link>
 
-      <section className="grid gap-6 rounded-xl border border-line bg-white p-5 md:p-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-6 rounded-xl border border-line bg-white p-5 md:p-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="flex items-start gap-4">
           <Avatar name={learner.name} size="lg" />
           <div className="flex min-w-0 flex-col gap-2">
@@ -85,7 +92,7 @@ export default function TeamLearnerPage() {
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 text-small lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
           {[
             ['Formation', courseOf(promotion).title],
-            ['Promotion', promotion.short],
+            ['Session', promotion.short],
             ['Session', `${formatDateShort(session.start)} → ${formatDateShort(session.end)}`],
             ['Formateur', trainerById(promotion.trainerId).name],
           ].map(([label, value]) => (

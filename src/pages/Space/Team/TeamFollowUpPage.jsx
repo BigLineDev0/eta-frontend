@@ -5,10 +5,11 @@ import { NoteDialog } from '@/components/app/dialogs/NoteDialog'
 import { FilterTabs } from '@/components/app/FilterTabs'
 import { PanelEmpty } from '@/components/app/Panel'
 import { ReadOnlyNote } from '@/components/app/ReadOnlyNote'
-import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { Button } from '@/components/ui/Button'
+import { env } from '@/config/env'
 import { learnerById } from '@/demo/selectors'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
+import { FollowUpHeader, LiveFollowUpPage } from './TeamFollowUpLive'
 import { useTeamSpace } from './useTeamSpace'
 
 /** Actions de suivi proposées au responsable pédagogique. Chaque action laisse une trace datée et signée. */
@@ -53,6 +54,11 @@ const ACTIONS = {
 
 export default function TeamFollowUpPage() {
   useDocumentMeta({ title: 'Suivi des apprenants · Espace équipe' })
+  return env.liveSpaces ? <LiveFollowUpPage /> : <DemoFollowUpPage />
+}
+
+/** Prototype : alertes et actions de suivi enregistrées en mémoire. */
+function DemoFollowUpPage() {
   const { state, dispatch, notify, member, can } = useTeamSpace()
   const [filter, setFilter] = useState('ouverte')
   const [pending, setPending] = useState(null)
@@ -70,11 +76,7 @@ export default function TeamFollowUpPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SpaceHeader
-        eyebrow="Suivi"
-        title="Alertes de décrochage"
-        description="Chaque alerte repose sur des signaux observés. Elle appelle un échange avec l’apprenant, jamais une décision automatique."
-      />
+      <FollowUpHeader />
       {!canAct && <ReadOnlyNote>Consultation seule : les actions de suivi relèvent du responsable pédagogique.</ReadOnlyNote>}
       <FilterTabs
         label="Filtrer par état"

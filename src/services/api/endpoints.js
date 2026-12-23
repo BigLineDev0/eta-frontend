@@ -1,21 +1,242 @@
 /**
  * Endpoints de l'API Django REST (préfixe /api/v1 dans VITE_API_BASE_URL).
- * Contrat prévisionnel, à aligner lors de la phase 2.
+ * Seul fichier contenant des URL d'API. Contrat : docs/API_DOCUMENTATION.md.
  */
 export const ENDPOINTS = Object.freeze({
+  auth: {
+    csrf: '/auth/csrf/',
+    login: '/auth/login/',
+    refresh: '/auth/refresh/',
+    logout: '/auth/logout/',
+    me: '/auth/me/',
+    session: '/auth/session/',
+    passwordChange: '/auth/password/change/',
+    passwordReset: '/auth/password/reset/',
+    passwordResetConfirm: '/auth/password/reset/confirm/',
+  },
   courses: {
     list: '/courses/',
-    detail: (slug) => `/courses/${slug}/`,
+    detail: (slug) => `/courses/${encodeURIComponent(slug)}/`,
     categories: '/courses/categories/',
+    category: (slug) => `/courses/categories/${encodeURIComponent(slug)}/`,
   },
-  testimonials: {
-    list: '/testimonials/',
+  /** Site public : contenus éditoriaux publiés (une requête), actualités et événements. */
+  site: {
+    content: '/site/content/',
+    news: '/news/',
+    newsItem: (slug) => `/news/${encodeURIComponent(slug)}/`,
+  },
+  /** Administration des contenus du site (`content.manage`). */
+  content: {
+    collection: (kind) => `/content/${kind}/`,
+    item: (kind, id) => `/content/${kind}/${id}/`,
+    action: (kind, id, action) => `/content/${kind}/${id}/${action}/`,
+    texts: '/content/texts/',
+    text: (key) => `/content/texts/${key}/`,
+    seo: '/content/seo/',
+    seoPage: (page) => `/content/seo/${page}/`,
+  },
+  sessions: {
+    open: '/sessions/open/',
+    list: '/sessions/',
   },
   certificates: {
     verify: (code) => `/certificates/verify/${encodeURIComponent(code)}/`,
+    list: '/certificates/',
+    eligibility: '/certificates/eligibility/',
+    pdf: (id) => `/certificates/${encodeURIComponent(id)}/pdf/`,
+    send: (id) => `/certificates/${encodeURIComponent(id)}/send/`,
   },
+  admissions: {
+    contact: '/admissions/contact/',
+    application: '/admissions/applications/',
+  },
+  /** Espace apprenant : uniquement les données de l'apprenant connecté (API_DOCUMENTATION §7). */
+  me: {
+    enrollments: '/me/enrollments/',
+    program: '/me/program/',
+    seances: '/me/seances/',
+    attendance: '/me/attendance/',
+    assignments: '/me/assignments/',
+    submission: (assignmentId) => `/me/assignments/${encodeURIComponent(assignmentId)}/submission/`,
+    quiz: (assignmentId) => `/me/assignments/${encodeURIComponent(assignmentId)}/quiz/`,
+    lessons: '/me/program/lessons/',
+    documents: '/me/documents/',
+    grades: '/me/grades/',
+    billing: '/me/billing/',
+    certificate: '/me/certificate/',
+    receiptPdf: (number) => `/me/receipts/${encodeURIComponent(number)}/pdf/`,
+    certificatePdf: (number) => `/me/certificates/${encodeURIComponent(number)}/pdf/`,
+  },
+  resources: {
+    list: '/resources/',
+    detail: (id) => `/resources/${encodeURIComponent(id)}/`,
+    download: (id) => `/resources/${encodeURIComponent(id)}/download/`,
+  },
+  /** Espace formateur : le serveur limite chaque liste aux promotions affectées au formateur connecté. */
+  /** Organisation de l'académie : catalogue interne, sessions, promotions, salles, formateurs. */
+  catalog: {
+    categories: '/catalog/categories/',
+    category: (slug) => `/catalog/categories/${encodeURIComponent(slug)}/`,
+    courses: '/catalog/courses/',
+    course: (id) => `/catalog/courses/${id}/`,
+    courseAction: (id, action) => `/catalog/courses/${id}/${action}/`,
+    modules: (courseId) => `/catalog/courses/${courseId}/modules/`,
+    module: (courseId, id) => `/catalog/courses/${courseId}/modules/${id}/`,
+    reorder: (courseId) => `/catalog/courses/${courseId}/modules/reorder/`,
+    proposals: '/catalog/proposals/',
+    proposal: (id) => `/catalog/proposals/${id}/`,
+    proposalAction: (id, action) => `/catalog/proposals/${id}/${action}/`,
+  },
+  organization: {
+    session: (id) => `/sessions/${id}/`,
+    sessionAction: (id, action) => `/sessions/${id}/${action}/`,
+    cohortTrainers: (id) => `/cohorts/${id}/trainers/`,
+    endAssignment: (id, assignmentId) => `/cohorts/${id}/trainers/${assignmentId}/end/`,
+    rooms: '/rooms/',
+    room: (id) => `/rooms/${id}/`,
+    trainers: '/accounts/trainers/',
+  },
+  cohorts: {
+    list: '/cohorts/',
+    detail: (id) => `/cohorts/${encodeURIComponent(id)}/`,
+    students: (id) => `/cohorts/${encodeURIComponent(id)}/students/`,
+    results: (id) => `/cohorts/${encodeURIComponent(id)}/results/`,
+    module: (id, moduleId) => `/cohorts/${encodeURIComponent(id)}/modules/${encodeURIComponent(moduleId)}/`,
+    closure: (id) => `/cohorts/${encodeURIComponent(id)}/closure/`,
+    close: (id) => `/cohorts/${encodeURIComponent(id)}/close/`,
+    archive: (id) => `/cohorts/${encodeURIComponent(id)}/archive/`,
+  },
+  seances: {
+    list: '/seances/',
+    generate: '/seances/generate/',
+    detail: (id) => `/seances/${encodeURIComponent(id)}/`,
+    cancel: (id) => `/seances/${encodeURIComponent(id)}/cancel/`,
+    postpone: (id) => `/seances/${encodeURIComponent(id)}/postpone/`,
+    attendance: (id) => `/seances/${encodeURIComponent(id)}/attendance/`,
+  },
+  attendance: {
+    history: '/attendance/',
+  },
+  assignments: {
+    list: '/assignments/',
+    detail: (id) => `/assignments/${encodeURIComponent(id)}/`,
+    publish: (id) => `/assignments/${encodeURIComponent(id)}/publish/`,
+    close: (id) => `/assignments/${encodeURIComponent(id)}/close/`,
+    questions: (id) => `/assignments/${encodeURIComponent(id)}/questions/`,
+  },
+  questionBank: {
+    list: '/question-bank/',
+    themes: '/question-bank/themes/',
+    detail: (id) => `/question-bank/${encodeURIComponent(id)}/`,
+  },
+  conversations: {
+    list: '/conversations/',
+    contacts: '/conversations/contacts/',
+    reported: '/conversations/reported/',
+    messages: (id) => `/conversations/${encodeURIComponent(id)}/messages/`,
+    report: (id) => `/conversations/${encodeURIComponent(id)}/report/`,
+    resolve: (id) => `/conversations/${encodeURIComponent(id)}/resolve/`,
+  },
+  submissions: {
+    toGrade: '/submissions/to-grade/',
+    detail: (id) => `/submissions/${encodeURIComponent(id)}/`,
+    file: (id) => `/submissions/${encodeURIComponent(id)}/file/`,
+    grade: (id) => `/submissions/${encodeURIComponent(id)}/grade/`,
+  },
+  retention: {
+    alerts: '/retention/alerts/',
+    alert: (id) => `/retention/alerts/${encodeURIComponent(id)}/`,
+    notes: (id) => `/retention/alerts/${encodeURIComponent(id)}/notes/`,
+    opinion: (id) => `/retention/alerts/${encodeURIComponent(id)}/opinion/`,
+    transition: (id) => `/retention/alerts/${encodeURIComponent(id)}/transition/`,
+    actions: (id) => `/retention/alerts/${encodeURIComponent(id)}/actions/`,
+    contacts: (id) => `/retention/alerts/${encodeURIComponent(id)}/contacts/`,
+    confirmDropout: (id) => `/retention/alerts/${encodeURIComponent(id)}/confirm-dropout/`,
+    stats: '/retention/alerts/stats/',
+    action: (id) => `/retention/actions/${encodeURIComponent(id)}/`,
+    rules: '/retention/rules/',
+    rule: (code) => `/retention/rules/${encodeURIComponent(code)}/`,
+  },
+  /** Espace équipe : chaque route vérifie la permission de l'utilisateur connecté (matrice des droits). */
   leads: {
-    contact: '/leads/contact/',
-    preRegistration: '/leads/pre-registrations/',
+    list: '/admissions/leads/',
+    summary: '/admissions/leads/summary/',
+    owners: '/admissions/leads/owners/',
+    detail: (id) => `/admissions/leads/${encodeURIComponent(id)}/`,
+    activities: (id) => `/admissions/leads/${encodeURIComponent(id)}/activities/`,
+    status: (id) => `/admissions/leads/${encodeURIComponent(id)}/status/`,
+    decision: (id) => `/admissions/leads/${encodeURIComponent(id)}/decision/`,
+    cancel: (id) => `/admissions/leads/${encodeURIComponent(id)}/cancel/`,
+    convert: (id) => `/admissions/leads/${encodeURIComponent(id)}/convert/`,
+    enroll: (id) => `/admissions/leads/${encodeURIComponent(id)}/enroll/`,
+  },
+  students: {
+    list: '/students/',
+    detail: (id) => `/students/${encodeURIComponent(id)}/`,
+  },
+  /** Pièces d'une demande ou d'un dossier apprenant. */
+  documents: {
+    list: '/documents/',
+    detail: (id) => `/documents/${encodeURIComponent(id)}/`,
+    remove: (id) => `/documents/${encodeURIComponent(id)}/remove/`,
+    download: (id) => `/documents/${encodeURIComponent(id)}/download/`,
+  },
+  enrollments: {
+    confirm: (id) => `/enrollments/${encodeURIComponent(id)}/confirm/`,
+    assignCohort: (id) => `/enrollments/${encodeURIComponent(id)}/assign-cohort/`,
+    group: '/enrollments/group/',
+  },
+  finance: {
+    summary: '/finance/summary/',
+    overdue: '/finance/installments/overdue/',
+    payments: '/finance/payments/',
+    paymentPreview: '/finance/payments/preview/',
+    paymentMethods: '/finance/payment-methods/',
+    billing: (enrollmentId) => `/finance/enrollments/${encodeURIComponent(enrollmentId)}/billing/`,
+    receiptPdf: (number) => `/finance/receipts/${encodeURIComponent(number)}/pdf/`,
+    receiptSend: (number) => `/finance/receipts/${encodeURIComponent(number)}/send/`,
+    payment: (id) => `/finance/payments/${encodeURIComponent(id)}/`,
+    paymentAction: (id, action) => `/finance/payments/${encodeURIComponent(id)}/${action}/`,
+    refunds: '/finance/refunds/',
+    refundAction: (id, action) => `/finance/refunds/${encodeURIComponent(id)}/${action}/`,
+    reminders: '/finance/reminders/',
+    remindersRun: '/finance/reminders/run/',
+    export: '/finance/export/',
+    exportInstallments: '/finance/export/installments/',
+    exportRefunds: '/finance/export/refunds/',
+  },
+  /** Administration : journal des opérations sensibles et paramètres de l'académie. */
+  administration: {
+    auditLogs: '/audit-logs/',
+    settings: '/academy-settings/',
+    testEmail: '/academy-settings/test-email/',
+    emailLog: '/academy-settings/emails/',
+  },
+  /** Comptes et accès (administrateur) ; lien d'activation des apprenants (responsable). */
+  accounts: {
+    users: '/accounts/users/',
+    userAction: (id, action) => `/accounts/users/${id}/${action}/`,
+  },
+  /** Communication (API_DOCUMENTATION §13) : annonces filtrées par le serveur, notifications personnelles. */
+  announcements: {
+    list: '/announcements/',
+    detail: (id) => `/announcements/${encodeURIComponent(id)}/`,
+    publish: (id) => `/announcements/${encodeURIComponent(id)}/publish/`,
+  },
+  notifications: {
+    list: '/notifications/',
+    read: (id) => `/notifications/${encodeURIComponent(id)}/read/`,
+    readAll: '/notifications/read-all/',
+  },
+  /** Tableaux de bord (API_DOCUMENTATION §14) : indicateurs calculés par le serveur. */
+  dashboard: {
+    direction: '/dashboard/direction/',
+    pedagogy: '/dashboard/pedagogy/',
+    finance: '/dashboard/finance/',
+    trainer: '/dashboard/trainer/',
+    exportAttendance: '/dashboard/export/attendance/',
+    exportResults: '/dashboard/export/results/',
+    exportOverview: '/dashboard/export/overview/',
   },
 })

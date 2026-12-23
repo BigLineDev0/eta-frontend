@@ -5,7 +5,7 @@ import { cn } from '@/utils/cn'
 /** Squelette de cartes pendant un chargement. */
 export function CardGridSkeleton({ count = 3, className }) {
   return (
-    <div className={cn('grid gap-6 sm:grid-cols-2 lg:grid-cols-3', className)} aria-busy="true" aria-live="polite">
+    <div className={cn('grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3', className)} aria-busy="true" aria-live="polite">
       <span className="sr-only">Chargement en cours…</span>
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="overflow-hidden rounded-lg border border-line bg-white" aria-hidden="true">

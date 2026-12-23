@@ -54,7 +54,7 @@ export function ContactForm() {
             </Alert>
           )}
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <TextField label="Nom complet" required autoComplete="name" placeholder="Ex. Awa Ndiaye" {...field('fullName')} />
             <TextField
               label="E-mail"
@@ -66,7 +66,7 @@ export function ContactForm() {
               {...field('email')}
             />
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <TextField
               label="Téléphone"
               type="tel"

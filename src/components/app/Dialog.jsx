@@ -8,23 +8,31 @@ import { cn } from '@/utils/cn'
  */
 export function Dialog({ open, onClose, title, description, children, footer, side = false, className }) {
   const ref = useRef(null)
+  const openRef = useRef(open)
   const titleId = useId()
 
   useEffect(() => {
+    openRef.current = open
     const dialog = ref.current
     if (!dialog) return
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  // L'événement natif « close » arrive en différé : après une fermeture demandée par la page
+  // (`open` déjà faux), il ne doit pas rappeler `onClose`, qui pourrait fermer la fenêtre suivante.
+  const handleClose = () => {
+    if (openRef.current) onClose()
+  }
+
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={(event) => event.target === ref.current && onClose()}
       className={cn(
-        'm-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-xl bg-white p-0 text-text shadow-lg backdrop:bg-blue-900/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col',
+        'm-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-xl bg-white p-0 text-text shadow-lg backdrop:bg-blue-900/45 open:flex open:flex-col',
         side
           ? 'md:mt-0 md:ml-auto md:h-dvh md:max-h-dvh md:w-[520px] md:rounded-none md:rounded-l-xl'
           : 'md:m-auto md:w-[560px] md:rounded-xl',

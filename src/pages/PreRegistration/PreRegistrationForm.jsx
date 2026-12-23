@@ -9,8 +9,11 @@ import { CheckboxField, SelectField, TextAreaField, TextField } from '@/componen
 import { DELIVERY_MODES } from '@/data/courses'
 import { LEARNER_SITUATIONS, LEVELS, ORIGIN_CHANNELS } from '@/data/formOptions'
 import { useCourses } from '@/hooks/useCourses'
+import { useAsync } from '@/hooks/useAsync'
 import { useForm } from '@/hooks/useForm'
+import { getOpenSessions } from '@/services/courseService'
 import { submitPreRegistration } from '@/services/leadService'
+import { formatIsoDate } from '@/utils/format'
 import { email, maxLength, minLength, phone, required } from '@/utils/validators'
 
 const SCHEMA = {
@@ -19,6 +22,7 @@ const SCHEMA = {
   email: [required('Indiquez votre adresse e-mail.'), email()],
   phone: [required('Indiquez un numéro pour être recontacté.'), phone()],
   course: [required('Choisissez la formation qui vous intéresse.')],
+  preferredSession: [],
   deliveryMode: [],
   situation: [required('Indiquez votre situation actuelle.')],
   level: [],
@@ -53,6 +57,7 @@ export function PreRegistrationForm() {
       email: '',
       phone: '',
       course: preselected,
+      preferredSession: '',
       deliveryMode: '',
       situation: '',
       level: '',
@@ -78,13 +83,40 @@ export function PreRegistrationForm() {
 
   const selectedCourse = courses?.find((course) => course.slug === values.course)
 
+  // Sessions ouvertes de la formation choisie (API) : la liste n'apparaît que s'il y en a.
+  const { data: openSessions } = useAsync(() => getOpenSessions(values.course), `open-sessions:${values.course}`)
+  const sessionOptions = (openSessions ?? []).map((session) => ({
+    value: String(session.id),
+    label: `${session.label} — à partir du ${formatIsoDate(session.startDate)}`,
+  }))
+  const modeOptions = DELIVERY_MODES.filter((mode) => !selectedCourse || selectedCourse.deliveryModes.includes(mode.id)).map((mode) => ({
+    value: mode.id,
+    label: mode.label,
+  }))
+
+  // Une session ou une modalité qui ne correspond plus à la formation choisie est retirée.
+  useEffect(() => {
+    if (values.preferredSession && openSessions && !openSessions.some((session) => String(session.id) === values.preferredSession)) {
+      setValues((previous) => ({ ...previous, preferredSession: '' }))
+    }
+  }, [openSessions, values.preferredSession, setValues])
+  useEffect(() => {
+    if (values.deliveryMode && selectedCourse && !selectedCourse.deliveryModes.includes(values.deliveryMode)) {
+      setValues((previous) => ({ ...previous, deliveryMode: '' }))
+    }
+  }, [selectedCourse, values.deliveryMode, setValues])
+
   if (status === 'success') {
     return (
       <div className="rounded-xl border border-line bg-white p-6 shadow-md md:p-10">
         <SubmissionFeedback
           result={result}
           successTitle="Votre préinscription est enregistrée"
-          successText="Merci ! L’équipe des admissions va étudier votre demande et vous recontactera par téléphone ou par e-mail."
+          successText={
+            result?.acknowledgmentSent
+              ? `Merci ! Un accusé de réception vient de partir à ${values.email}. L’équipe des admissions va étudier votre demande et vous recontactera par téléphone ou par e-mail.`
+              : 'Merci ! L’équipe des admissions va étudier votre demande et vous recontactera par téléphone ou par e-mail.'
+          }
           onReset={reset}
           resetLabel="Faire une autre préinscription"
         >
@@ -121,11 +153,11 @@ export function PreRegistrationForm() {
       )}
 
       <Fieldset legend="Vos informations" step="1">
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <TextField label="Prénom" required autoComplete="given-name" {...field('firstName')} />
           <TextField label="Nom" required autoComplete="family-name" {...field('lastName')} />
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <TextField
             label="E-mail"
             type="email"
@@ -156,13 +188,11 @@ export function PreRegistrationForm() {
           placeholder={courses ? 'Choisissez une formation' : 'Chargement des formations…'}
           {...field('course')}
         />
-        <div className="grid gap-5 md:grid-cols-2">
-          <SelectField
-            label="Modalité souhaitée"
-            options={DELIVERY_MODES.map((mode) => ({ value: mode.id, label: mode.label }))}
-            placeholder="Pas de préférence"
-            {...field('deliveryMode')}
-          />
+        {sessionOptions.length > 0 && (
+          <SelectField label="Session souhaitée" options={sessionOptions} placeholder="Pas de préférence" {...field('preferredSession')} />
+        )}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <SelectField label="Modalité souhaitée" options={modeOptions} placeholder="Pas de préférence" {...field('deliveryMode')} />
           <SelectField label="Situation actuelle" required options={LEARNER_SITUATIONS} {...field('situation')} />
         </div>
         <SelectField label="Votre niveau dans ce domaine" options={LEVELS} placeholder="Je ne sais pas" {...field('level')} />

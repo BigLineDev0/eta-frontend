@@ -7,12 +7,16 @@ import { useDemo } from '@/demo/demoContext'
 /** Confirmation éphémère d'une action du prototype (annoncée aux lecteurs d'écran). */
 export function Toast() {
   const { toast, dismissToast } = useDemo()
+  return <ToastView toast={toast} onDismiss={dismissToast} />
+}
 
+/** Affichage de la confirmation `{ id, message }`, masquée après quelques secondes. */
+export function ToastView({ toast, onDismiss }) {
   useEffect(() => {
     if (!toast) return undefined
-    const timer = window.setTimeout(dismissToast, 4200)
+    const timer = window.setTimeout(onDismiss, 4200)
     return () => window.clearTimeout(timer)
-  }, [toast, dismissToast])
+  }, [toast, onDismiss])
 
   return (
     <div

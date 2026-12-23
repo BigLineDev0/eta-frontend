@@ -13,14 +13,19 @@ const toNumber = (value, fallback) => {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback
 }
 
+const useMockData = toBoolean(import.meta.env.VITE_USE_MOCK_DATA, true)
+
 export const env = Object.freeze({
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
-  useMockData: toBoolean(import.meta.env.VITE_USE_MOCK_DATA, true),
+  /** `true` : données locales de src/data, aucun serveur. `false` : API Django et connexion réelle. */
+  useMockData,
   mockDelayMs: toNumber(import.meta.env.VITE_MOCK_DELAY_MS, 0),
   /**
-   * Espaces privés en mode démonstration (prototype à données d'exemple, avant le backend).
-   * Mettre `false` pour un déploiement public : « Se connecter » affiche alors une page d'attente.
+   * Prototype des espaces privés (profils de démonstration, données fictives), en mode données locales
+   * seulement : il ne se mêle jamais aux données de l'API. Désactivé par défaut (audit §7.1).
    */
-  demoSpaces: toBoolean(import.meta.env.VITE_ENABLE_DEMO_SPACES, true),
+  demoSpaces: useMockData && toBoolean(import.meta.env.VITE_ENABLE_DEMO_SPACES, false),
+  /** Espaces privés reliés à l'API : connexion par e-mail et mot de passe. */
+  liveSpaces: !useMockData,
   isDev: import.meta.env.DEV,
 })

@@ -2,17 +2,19 @@ import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ROUTES } from '@/config/routes'
-import { CONTACT } from '@/config/site'
+import { useSiteContent } from '@/hooks/useSiteContent'
 
 const ITEMS = [
   { key: 'address', icon: MapPin, label: 'Adresse' },
   { key: 'phone', icon: Phone, label: 'Téléphone', href: (value) => `tel:${value.replace(/\s/g, '')}` },
+  { key: 'secondaryPhone', icon: Phone, label: 'Autre numéro', href: (value) => `tel:${value.replace(/\s/g, '')}` },
   { key: 'email', icon: Mail, label: 'E-mail', href: (value) => `mailto:${value}` },
   { key: 'openingHours', icon: Clock, label: 'Horaires d’accueil' },
 ]
 
 /** Coordonnées officielles (config/site.js). Une coordonnée non renseignée n'est pas affichée. */
 export function ContactDetails() {
+  const CONTACT = useSiteContent().contact
   return (
     <div className="flex flex-col gap-8">
       <SectionHeading eyebrow="Nos coordonnées" title="Nous joindre" />

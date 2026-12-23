@@ -18,7 +18,7 @@ export function RelatedCourses({ currentCourse }) {
     <section aria-labelledby="related-title" className="section-y bg-surface">
       <Container>
         <SectionHeading id="related-title" eyebrow="Pour aller plus loin" title="Découvrez aussi" />
-        <RevealGroup as="ul" className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <RevealGroup as="ul" className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {related.map((course) => (
             <RevealItem as="li" key={course.id}>
               <CourseCard course={course} />

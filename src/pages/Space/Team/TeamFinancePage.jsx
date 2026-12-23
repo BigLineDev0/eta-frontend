@@ -6,20 +6,26 @@ import { FilterTabs } from '@/components/app/FilterTabs'
 import { formatPercent } from '@/components/app/format'
 import { Panel } from '@/components/app/Panel'
 import { ReadOnlyNote } from '@/components/app/ReadOnlyNote'
-import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { StatTile } from '@/components/app/StatTile'
 import { StatusPill } from '@/components/app/StatusPill'
 import { Button } from '@/components/ui/Button'
+import { env } from '@/config/env'
 import { LEARNERS, PROMOTIONS } from '@/demo/fixtures'
 import { authorName } from '@/demo/reducer'
 import { financeSummary, lateItems, learnerById, promotionById } from '@/demo/selectors'
 import { daysBetween, formatDateShort, TODAY } from '@/demo/time'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { formatFcfa } from '@/utils/format'
+import { FinanceHeader, LiveFinancePage } from './TeamFinanceLive'
 import { useTeamSpace } from './useTeamSpace'
 
 export default function TeamFinancePage() {
   useDocumentMeta({ title: 'Finances · Espace équipe' })
+  return env.liveSpaces ? <LiveFinancePage /> : <DemoFinancePage />
+}
+
+/** Prototype : paiements et échéanciers de démonstration. */
+function DemoFinancePage() {
   const { state, dispatch, notify, member, can } = useTeamSpace()
   const [promotion, setPromotion] = useState('all')
   const [paying, setPaying] = useState(null)
@@ -50,21 +56,17 @@ export default function TeamFinancePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SpaceHeader
-        eyebrow="Finances"
-        title="Paiements et échéanciers"
-        description="Montants échus à date, encaissements enregistrés et relances à mener."
-      />
+      <FinanceHeader />
       {!canRecord && <ReadOnlyNote>Consultation seule : l’enregistrement des paiements relève de la gestion financière.</ReadOnlyNote>}
 
       <FilterTabs
-        label="Filtrer par promotion"
+        label="Filtrer par session"
         value={promotion}
         onChange={setPromotion}
-        options={[{ id: 'all', label: 'Toutes les promotions' }, ...PROMOTIONS.map((item) => ({ id: item.id, label: item.short }))]}
+        options={[{ id: 'all', label: 'Toutes les sessions' }, ...PROMOTIONS.map((item) => ({ id: item.id, label: item.short }))]}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Encaissé" value={formatFcfa(summary.collected)} hint="Paiements enregistrés" />
         <StatTile label="Attendu à date" value={formatFcfa(summary.expected)} hint="Échéances passées ou du jour" />
         <StatTile
@@ -76,7 +78,7 @@ export default function TeamFinancePage() {
         <StatTile label="Taux de recouvrement" value={formatPercent(summary.recoveryRate)} hint="Part de l’attendu à date réglée" />
       </div>
 
-      <Panel title="Échéances en retard" description="Hors interruptions confirmées, du plus ancien au plus récent." flush id="late">
+      <Panel title="Échéances en retard" description="Hors interruptions confirmées" flush id="late">
         <DataList
           caption="Échéances en retard"
           inset
@@ -86,7 +88,7 @@ export default function TeamFinancePage() {
             { key: 'learner', header: 'Apprenant', render: (row) => <span className="font-semibold text-text">{row.learner.name}</span> },
             {
               key: 'promotion',
-              header: 'Promotion',
+              header: 'Session',
               render: (row) => <span className="text-muted">{promotionById(row.learner.promotionId).short}</span>,
               hideOnMobile: true,
             },

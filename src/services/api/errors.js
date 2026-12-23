@@ -1,3 +1,5 @@
+import { toCamelKey } from './case'
+
 /**
  * Erreur normalisée renvoyée par la couche API.
  * `fieldErrors` suit le format de Django REST Framework : { champ: ["message"] }.
@@ -25,13 +27,16 @@ const STATUS_MESSAGES = {
   503: 'Le service est momentanément indisponible. Réessayez plus tard.',
 }
 
-/** Extrait les erreurs de champ d'une réponse DRF ({ champ: [msg] } ou { champ: msg }). */
+/**
+ * Extrait les erreurs de champ d'une réponse DRF ({ champ: [msg] } ou { champ: msg }). Les noms de
+ * champ passent en camelCase pour s'afficher sous les champs des formulaires (`first_name` → `firstName`).
+ */
 function extractFieldErrors(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return {}
   const fieldErrors = {}
   for (const [key, value] of Object.entries(data)) {
     if (key === 'detail' || key === 'non_field_errors' || key === 'code') continue
-    fieldErrors[key] = Array.isArray(value) ? String(value[0]) : String(value)
+    fieldErrors[toCamelKey(key)] = Array.isArray(value) ? String(value[0]) : String(value)
   }
   return fieldErrors
 }
@@ -55,6 +60,17 @@ export function toApiError(error) {
   const { status, data } = error.response
   const detail = typeof data?.detail === 'string' ? data.detail : null
   const nonField = Array.isArray(data?.non_field_errors) ? data.non_field_errors[0] : null
+
+  // Limite de fréquence (connexion, formulaires publics) : message clair, avec le délai annoncé par le serveur.
+  if (status === 429) {
+    const seconds = detail?.match(/(\d+)\s*seconde/)?.[1]
+    return new ApiError({
+      message: seconds ? `Trop de tentatives en peu de temps. Réessayez dans ${seconds} secondes.` : STATUS_MESSAGES[429],
+      status,
+      code: 'throttled',
+      details: data,
+    })
+  }
 
   return new ApiError({
     message: detail || nonField || STATUS_MESSAGES[status] || STATUS_MESSAGES[500],

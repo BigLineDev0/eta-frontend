@@ -5,11 +5,11 @@ import { Dialog } from '@/components/app/Dialog'
 import { FilterTabs } from '@/components/app/FilterTabs'
 import { ReadOnlyNote } from '@/components/app/ReadOnlyNote'
 import { Panel } from '@/components/app/Panel'
-import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { StatusPill } from '@/components/app/StatusPill'
 import { Button } from '@/components/ui/Button'
 import { controlClasses } from '@/components/ui/form/controlClasses'
 import { SelectField, TextAreaField } from '@/components/ui/form/Inputs'
+import { env } from '@/config/env'
 import { courseBySlug, LEAD_STATUSES } from '@/demo/fixtures'
 import { authorName } from '@/demo/reducer'
 import { personName } from '@/demo/selectors'
@@ -17,6 +17,7 @@ import { formatDayShort, formatRelativeDay, formatTime } from '@/demo/time'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { cn } from '@/utils/cn'
 import { normalizeText } from '@/utils/format'
+import { LeadsHeader, LiveLeadsPage } from './TeamLeadsLive'
 import { useTeamSpace } from './useTeamSpace'
 
 const statusOf = (id) => LEAD_STATUSES.find((item) => item.id === id)
@@ -104,6 +105,11 @@ function LeadDialog({ lead, editable, onClose, onSave }) {
 
 export default function TeamLeadsPage() {
   useDocumentMeta({ title: 'Demandes · Espace équipe' })
+  return env.liveSpaces ? <LiveLeadsPage /> : <DemoLeadsPage />
+}
+
+/** Prototype : demandes et échanges enregistrés en mémoire. */
+function DemoLeadsPage() {
   const { state, dispatch, notify, member, can } = useTeamSpace()
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -136,11 +142,7 @@ export default function TeamLeadsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SpaceHeader
-        eyebrow="Admissions"
-        title="Demandes et préinscriptions"
-        description="Chaque demande garde son origine, son statut et l’historique des échanges. Une préinscription n’est pas une inscription."
-      />
+      <LeadsHeader />
       {!editable && <ReadOnlyNote />}
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

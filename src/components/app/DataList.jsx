@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { cn } from '@/utils/cn'
+import { Pagination } from './Pagination'
 
 /**
  * Liste de données responsive : tableau dès 768 px, fiches empilées en dessous
@@ -6,10 +8,25 @@ import { cn } from '@/utils/cn'
  * columns : [{ key, header, render(row), className, hideOnMobile, mobileLabel }]
  * La première colonne sert de titre de fiche sur mobile.
  * `inset` : marges latérales alignées sur l'en-tête d'un Panel `flush` (lignes de survol bord à bord).
+ * Au-delà de `pageSize` lignes, la liste est découpée en pages (`noun` : nom des lignes, au pluriel).
  */
-export function DataList({ columns, rows, rowKey = (row) => row.id, caption, empty, inset = false, className }) {
-  if (!rows.length) return empty ?? null
+export function DataList({
+  columns,
+  rows: allRows,
+  rowKey = (row) => row.id,
+  caption,
+  empty,
+  inset = false,
+  pageSize = 25,
+  noun = 'lignes',
+  className,
+}) {
+  const [requestedPage, setPage] = useState(1)
+  if (!allRows.length) return empty ?? null
   const [primary, ...rest] = columns
+  const pageCount = Math.max(1, Math.ceil(allRows.length / pageSize))
+  const page = Math.min(requestedPage, pageCount)
+  const rows = pageCount > 1 ? allRows.slice((page - 1) * pageSize, page * pageSize) : allRows
 
   return (
     <div className={cn(inset && 'pt-5 md:pt-6', className)}>
@@ -73,6 +90,16 @@ export function DataList({ columns, rows, rowKey = (row) => row.id, caption, emp
           </li>
         ))}
       </ul>
+
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        count={allRows.length}
+        pageSize={pageSize}
+        noun={noun}
+        onPage={setPage}
+        className={cn('mt-2', inset && 'mx-5 mb-5 md:mx-6')}
+      />
     </div>
   )
 }

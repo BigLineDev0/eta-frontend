@@ -9,26 +9,16 @@ const TONES = {
   neutral: 'bg-sunken text-muted',
 }
 
-const DOTS = {
-  success: 'bg-success',
-  warning: 'bg-orange-500',
-  danger: 'bg-danger',
-  info: 'bg-blue-600',
-  accent: 'bg-orange-500',
-  neutral: 'bg-disabled',
-}
-
-/** Étiquette de statut : pastille + libellé (jamais la couleur seule). */
+/** Étiquette de statut : le libellé porte l'information, la couleur ne fait que l'accompagner. */
 export function StatusPill({ tone = 'neutral', children, className }) {
   return (
     <span
       className={cn(
-        'inline-flex h-6 shrink-0 items-center gap-1.5 rounded-sm px-2 text-caption font-semibold whitespace-nowrap',
+        'inline-flex min-h-6 max-w-full shrink-0 items-center rounded-sm px-2 py-0.5 text-caption font-medium',
         TONES[tone],
         className,
       )}
     >
-      <span aria-hidden="true" className={cn('size-1.5 rounded-full', DOTS[tone])} />
       {children}
     </span>
   )

@@ -6,13 +6,14 @@ import { Dialog } from '@/components/app/Dialog'
 import { formatPercent } from '@/components/app/format'
 import { Panel } from '@/components/app/Panel'
 import { ReadOnlyNote } from '@/components/app/ReadOnlyNote'
-import { SpaceHeader } from '@/components/app/SpaceHeader'
 import { StatusPill } from '@/components/app/StatusPill'
 import { Button } from '@/components/ui/Button'
+import { env } from '@/config/env'
 import { ROUTES } from '@/config/routes'
 import { courseOf, learnerById, promotionById, sessionOf } from '@/demo/selectors'
 import { formatDateShort } from '@/demo/time'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
+import { CertificatesHeader, LiveCertificatesPage } from './TeamCertificatesLive'
 import { useTeamSpace } from './useTeamSpace'
 
 /** Seuil d'assiduité retenu pour l'exemple : à fixer par l'académie. */
@@ -38,6 +39,11 @@ function Criterion({ ok, children }) {
 
 export default function TeamCertificatesPage() {
   useDocumentMeta({ title: 'Attestations · Espace équipe' })
+  return env.liveSpaces ? <LiveCertificatesPage /> : <DemoCertificatesPage />
+}
+
+/** Prototype : critères et attestations de démonstration (seuil d'exemple). */
+function DemoCertificatesPage() {
   const { state, dispatch, notify, member, can } = useTeamSpace()
   const [confirming, setConfirming] = useState(null)
   const canValidate = can('certificate.validate')
@@ -53,11 +59,7 @@ export default function TeamCertificatesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <SpaceHeader
-        eyebrow="Attestations"
-        title="Fin de parcours et attestations"
-        description="L’attestation est délivrée après vérification des critères de fin de parcours. Chaque attestation porte une référence vérifiable en ligne."
-      />
+      <CertificatesHeader />
       {!canValidate && <ReadOnlyNote>Consultation seule : la validation des attestations relève du responsable pédagogique.</ReadOnlyNote>}
 
       <Panel

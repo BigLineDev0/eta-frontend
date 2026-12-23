@@ -1,6 +1,7 @@
 import {
   Award,
   BookOpen,
+  ChartColumnBig,
   CodeXml,
   Compass,
   GraduationCap,
@@ -12,6 +13,7 @@ import {
   MonitorSmartphone,
   PenTool,
   ShieldCheck,
+  Smartphone,
   Target,
   Users,
 } from 'lucide-react'
@@ -25,6 +27,7 @@ import { createElement } from 'react'
 const ICONS = {
   award: Award,
   book: BookOpen,
+  chart: ChartColumnBig,
   code: CodeXml,
   compass: Compass,
   graduation: GraduationCap,
@@ -36,9 +39,13 @@ const ICONS = {
   monitorSmartphone: MonitorSmartphone,
   pen: PenTool,
   shield: ShieldCheck,
+  smartphone: Smartphone,
   target: Target,
   users: Users,
 }
+
+/** Noms reconnus, proposés dans l'éditeur des formations. */
+export const ICON_NAMES = Object.keys(ICONS)
 
 export function getIcon(name, fallback = GraduationCap) {
   return ICONS[name] ?? fallback

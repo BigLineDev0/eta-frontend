@@ -6,14 +6,20 @@ import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ROUTES } from '@/config/routes'
 import { ABOUT_PREVIEW } from '@/data/institution'
+import { useSiteContent } from '@/hooks/useSiteContent'
+import { textOf } from '@/services/siteContentService'
 
 /** « Qui sommes-nous ? » : texte à gauche, vidéo 16:9 à droite. */
 export function AboutPreviewSection() {
-  const { eyebrow, title, intro, points, video } = ABOUT_PREVIEW
+  const { eyebrow, video } = ABOUT_PREVIEW
+  const { texts, presentationVideoId } = useSiteContent()
+  const { title } = texts.aboutPreview
+  const intro = textOf(texts.aboutPreview)
+  const points = ['mission', 'vision', 'approach'].map((key) => ({ title: texts[key].title, text: textOf(texts[key]) }))
 
   return (
     <section aria-labelledby="about-preview-title" className="section-y bg-surface">
-      <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <Container className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="flex flex-col gap-8 lg:col-span-5">
           <SectionHeading id="about-preview-title" eyebrow={eyebrow} title={title} description={intro} />
           <dl className="flex flex-col gap-5">
@@ -35,7 +41,7 @@ export function AboutPreviewSection() {
         </Reveal>
 
         <Reveal className="lg:col-span-7" delay={0.15}>
-          <VideoBlock youtubeId={video.youtubeId} title={video.title} poster={video.poster} />
+          <VideoBlock youtubeId={presentationVideoId || null} title={video.title} poster={video.poster} />
         </Reveal>
       </Container>
     </section>

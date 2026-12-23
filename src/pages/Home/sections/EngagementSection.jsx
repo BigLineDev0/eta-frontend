@@ -3,21 +3,23 @@ import { DynamicIcon } from '@/components/common/icons'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ENGAGEMENT } from '@/data/institution'
+import { useSiteContent } from '@/hooks/useSiteContent'
 
 /**
  * « Notre engagement » : composition éditoriale. Titre à gauche, texte à droite,
  * puis trois piliers séparés par des filets (pas de cartes : la section respire).
  */
 export function EngagementSection() {
+  const engagement = useSiteContent().texts.engagement
   return (
     <section aria-labelledby="engagement-title" className="section-y bg-white">
       <Container>
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <Reveal className="lg:col-span-6">
-            <SectionHeading id="engagement-title" eyebrow={ENGAGEMENT.eyebrow} title={ENGAGEMENT.title} />
+            <SectionHeading id="engagement-title" eyebrow={ENGAGEMENT.eyebrow} title={engagement.title} />
           </Reveal>
           <Reveal className="flex flex-col gap-5 lg:col-span-6 lg:pt-10" delay={0.1}>
-            {ENGAGEMENT.paragraphs.map((paragraph, index) => (
+            {engagement.paragraphs.map((paragraph, index) => (
               <p key={index} className={index === 0 ? 'text-lead text-text' : 'text-body text-muted'}>
                 {paragraph}
               </p>
@@ -25,7 +27,7 @@ export function EngagementSection() {
           </Reveal>
         </div>
 
-        <RevealGroup as="ul" className="mt-12 grid border-t border-line md:mt-16 md:grid-cols-3">
+        <RevealGroup as="ul" className="mt-12 grid grid-cols-1 border-t border-line md:mt-16 md:grid-cols-3">
           {ENGAGEMENT.pillars.map((pillar, index) => (
             <RevealItem
               as="li"

@@ -15,7 +15,7 @@ export function CourseDetailSkeleton() {
           <div className={`${bar} h-4 w-2/3 max-w-[480px]`} />
         </Container>
       </div>
-      <Container className="grid gap-12 py-16 lg:grid-cols-12" aria-hidden="true">
+      <Container className="grid grid-cols-1 gap-12 py-16 lg:grid-cols-12" aria-hidden="true">
         <div className="flex flex-col gap-4 lg:col-span-8">
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className={`${bar} h-4`} style={{ width: `${90 - index * 8}%` }} />

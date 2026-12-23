@@ -28,9 +28,14 @@ export function CourseAside({ course }) {
         <Media image={course.image} ratio="16/10" compact />
         <div className="flex flex-col gap-5 p-6">
           <dl>
-            <Row label="Durée indicative">{course.duration ?? 'Selon vos besoins'}</Row>
+            {course.code && <Row label="Référence">{course.code}</Row>}
+            {course.formatLabel && <Row label="Format">{course.formatLabel}</Row>}
+            <Row label="Durée indicative">
+              {course.duration ?? 'Selon vos besoins'}
+              {course.duration && course.hours ? ` · ${course.hours} h` : ''}
+            </Row>
             <Row label="Modalités">{course.deliveryModes.map(getModeLabel).join(', ')}</Row>
-            <Row label="Niveau">{course.level}</Row>
+            {course.level && <Row label="Niveau">{course.level}</Row>}
             <Row label="Prochaine session">
               <Link to={ROUTES.contact} className="text-blue-600 underline underline-offset-2 hover:text-blue-800">
                 Nous consulter

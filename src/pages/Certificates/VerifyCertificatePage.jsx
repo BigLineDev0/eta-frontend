@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { TextField } from '@/components/ui/form/Inputs'
 import { ROUTES } from '@/config/routes'
-import { CONTACT } from '@/config/site'
+import { useSiteContent } from '@/hooks/useSiteContent'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { normalizeCertificateCode, verifyCertificate } from '@/services/certificateService'
 
@@ -44,13 +44,14 @@ function CertificateDetails({ certificate }) {
   const rows = [
     ['Titulaire', certificate.holderName],
     ['Formation', certificate.courseTitle],
+    ['Document', certificate.documentLabel],
     ['Période', certificate.period],
     ['Délivrée le', certificate.issuedOn],
     ['Numéro', certificate.reference],
   ].filter(([, value]) => value)
 
   return (
-    <dl className="grid gap-x-6 gap-y-3 rounded-lg bg-white p-5 text-small sm:grid-cols-[auto_1fr]">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg bg-white p-5 text-small sm:grid-cols-[auto_1fr]">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
           <dt className="text-muted">{label}</dt>
@@ -62,6 +63,7 @@ function CertificateDetails({ certificate }) {
 }
 
 function VerificationResult({ outcome }) {
+  const CONTACT = useSiteContent().contact
   if (outcome.error) {
     return (
       <Alert tone="error" title="La vérification n’a pas pu aboutir.">
@@ -115,9 +117,11 @@ function VerificationResult({ outcome }) {
         <Button to={ROUTES.contact} variant="secondary">
           Demander une vérification
         </Button>
-        <Button href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} variant="ghost" icon={Phone} iconPosition="left">
-          {CONTACT.phone}
-        </Button>
+        {CONTACT.phone && (
+          <Button href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} variant="ghost" icon={Phone} iconPosition="left">
+            {CONTACT.phone}
+          </Button>
+        )}
       </div>
     </ResultPanel>
   )
@@ -129,10 +133,7 @@ function VerificationResult({ outcome }) {
  * peut pointer directement vers le résultat, et le lien reste partageable.
  */
 export default function VerifyCertificatePage() {
-  useDocumentMeta({
-    title: 'Vérifier une attestation',
-    description: 'Contrôlez l’authenticité d’une attestation délivrée par ELITE TECH ACADEMY à partir de son code de vérification.',
-  })
+  useDocumentMeta({ page: 'certificate' })
 
   const [searchParams, setSearchParams] = useSearchParams()
   const submitted = normalizeCertificateCode(searchParams.get('code') ?? '')
@@ -183,7 +184,7 @@ export default function VerifyCertificatePage() {
       />
 
       <section aria-label="Formulaire de vérification" className="section-y bg-white">
-        <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="flex flex-col gap-6 lg:col-span-7">
             <form
               noValidate

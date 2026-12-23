@@ -8,26 +8,26 @@ import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/common/St
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { COURSE_CATEGORIES, DELIVERY_MODES } from '@/data/courses'
-import { useCourses } from '@/hooks/useCourses'
+import { useCourseFilters, useCourses } from '@/hooks/useCourses'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { CourseFilters } from './CourseFilters'
 
 /**
  * Catalogue des formations (cahier des charges WEB-002, WEB-003).
- * Les filtres sont reflétés dans l'URL (?q=…&categorie=…&modalite=…) : partageables
- * et conservés au retour arrière.
+ * Filtres : filière, format, niveau, modalité, reflétés dans l'URL
+ * (?q=…&categorie=…&format=…&niveau=…&modalite=…) : partageables et conservés au retour arrière.
+ * Les référentiels viennent de l'API ; à défaut, les listes locales de filières et modalités.
  */
 export default function CoursesPage() {
-  useDocumentMeta({
-    title: 'Formations',
-    description:
-      'Catalogue des formations ELITE TECH ACADEMY : développement web, informatique et outils numériques, infographie et design, renforcement et initiation.',
-  })
+  useDocumentMeta({ page: 'courses' })
 
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('categorie') ?? ''
   const mode = searchParams.get('modalite') ?? ''
+  const type = searchParams.get('format') ?? ''
+  const level = searchParams.get('niveau') ?? ''
+  const { data: filters } = useCourseFilters()
   const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '')
   const search = useDebouncedValue(searchInput)
 
@@ -48,8 +48,8 @@ export default function CoursesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search])
 
-  const { data: courses, isLoading, isError, error, retry } = useCourses({ search: search.trim(), category, mode })
-  const hasFilters = Boolean(search.trim() || category || mode)
+  const { data: courses, isLoading, isError, error, retry } = useCourses({ search: search.trim(), category, type, level, mode })
+  const hasFilters = Boolean(search.trim() || category || type || level || mode)
 
   const resetFilters = () => {
     setSearchInput('')
@@ -62,7 +62,7 @@ export default function CoursesPage() {
         eyebrow="Catalogue"
         pageLabel="Formations"
         title="Nos formations"
-        description="Des parcours pratiques en informatique et technologies numériques, en présentiel, en ligne ou en format hybride. Trouvez celui qui correspond à votre projet."
+        description="Six filières, du module de compétence au parcours approfondi, en présentiel, en ligne ou en format hybride. Trouvez la formation qui correspond à votre projet."
         image={{ src: banner, position: 'center 30%' }}
       />
 
@@ -76,10 +76,16 @@ export default function CoursesPage() {
             onSearchChange={setSearchInput}
             category={category}
             onCategoryChange={(value) => updateParam('categorie', value)}
+            type={type}
+            onTypeChange={(value) => updateParam('format', value)}
+            level={level}
+            onLevelChange={(value) => updateParam('niveau', value)}
             mode={mode}
             onModeChange={(value) => updateParam('modalite', value)}
-            categories={COURSE_CATEGORIES}
-            modes={DELIVERY_MODES}
+            categories={filters?.categories ?? COURSE_CATEGORIES}
+            formats={filters?.formats}
+            levels={filters?.levels}
+            modes={filters?.deliveryModes ?? DELIVERY_MODES}
           />
 
           <div className="mt-8 flex items-center justify-between gap-4 border-b border-line pb-4">
@@ -108,7 +114,11 @@ export default function CoursesPage() {
               />
             )}
             {!isLoading && courses?.length > 0 && (
-              <RevealGroup as="ul" key={`${search}-${category}-${mode}`} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <RevealGroup
+                as="ul"
+                key={`${search}-${category}-${type}-${level}-${mode}`}
+                className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+              >
                 {courses.map((course) => (
                   <RevealItem as="li" key={course.id}>
                     <CourseCard course={course} />

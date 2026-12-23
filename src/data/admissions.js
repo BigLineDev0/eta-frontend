@@ -17,29 +17,19 @@ export const ADMISSION_PROCESS = [
     text: 'Vos coordonnées, la formation visée et vos disponibilités : quelques minutes suffisent, sans engagement.',
   },
   {
-    title: 'Premier échange',
+    title: 'Échange avec l’équipe',
     actor: 'team',
-    text: 'Un membre de l’équipe vous contacte pour parler de votre projet, de votre niveau et de vos contraintes, et répondre à vos questions.',
+    text: 'Un membre de l’équipe vous contacte pour parler de votre projet, de votre niveau et des conditions : frais d’inscription, puis mensualités.',
   },
   {
-    title: 'Étude de votre candidature',
+    title: 'Inscription confirmée',
     actor: 'academy',
-    text: 'L’académie examine votre demande au regard de la formation choisie et vous informe de sa décision.',
-  },
-  {
-    title: 'Conditions financières',
-    actor: 'team',
-    text: 'Les conditions vous sont présentées et un échéancier est établi avec vous : frais d’inscription, puis mensualités.',
-  },
-  {
-    title: 'Confirmation de l’inscription',
-    actor: 'academy',
-    text: 'Votre inscription est confirmée selon les règles d’admission de la formation.',
+    text: 'L’académie valide votre admission et confirme votre inscription en une seule étape : vous recevez l’activation de votre compte et votre échéancier.',
   },
   {
     title: 'Intégration',
     actor: 'you',
-    text: 'Vous rejoignez une session et une promotion, et recevez votre planning ainsi que les informations utiles pour bien démarrer.',
+    text: 'Vous rejoignez votre session : planning, formateurs et supports vous attendent dans votre espace.',
   },
 ]
 

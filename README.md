@@ -29,11 +29,31 @@ Node.js 20.19+ ou 22.12+ est requis (Vite 8).
 | `VITE_API_BASE_URL` | `http://localhost:8000/api/v1` | URL de l'API Django REST (phase 3) |
 | `VITE_USE_MOCK_DATA` | `true` | `true` : données temporaires de `src/data`. `false` : appels à l'API |
 | `VITE_MOCK_DELAY_MS` | `0` | Latence simulée, pour vérifier les états de chargement |
-| `VITE_ENABLE_DEMO_SPACES` | `true` | `true` : prototype des espaces privés accessible depuis `/connexion`. Mettre `false` en production tant que l'authentification réelle n'existe pas |
+| `VITE_ENABLE_DEMO_SPACES` | `false` | Mode local uniquement : `true` ouvre le prototype des espaces (données fictives) depuis `/connexion`. Sans effet quand `VITE_USE_MOCK_DATA=false` : les espaces sont alors les espaces réels |
 
 Toute variable `VITE_*` est publique (embarquée dans le bundle) : n'y mettez jamais de secret.
 
+## Brancher le site sur l'API (étape 6)
+
+1. Backend : base neuve, `migrate`, `seed_demo`, `runserver` (voir `backend/README.md`).
+2. Frontend : dans `.env`, `VITE_USE_MOCK_DATA=false` (et `VITE_API_BASE_URL` si le backend n'est pas sur le port 8000), puis `npm run dev`.
+
+Ce qui est relié à l'API : catalogue et fiches formation, tarifs et prérequis (Admissions, À propos),
+préinscription (avec choix de la session ouverte et numéro de demande), contact, vérification d'attestation,
+connexion, mot de passe oublié, réinitialisation et définition du mot de passe (liens reçus par e-mail ;
+en développement, l'e-mail s'affiche dans la console du backend), déconnexion et gardes des espaces.
+
+La session repose sur des cookies HttpOnly posés par l'API : aucun jeton n'est lu ni stocké en JavaScript.
+Les menus des espaces suivent le profil renvoyé par `auth/me/` (type de compte, fonctions, permissions),
+mais chaque route de l'API vérifie elle-même les droits. Les écrans des espaces qui ne sont pas encore
+reliés affichent « Écran en cours de raccordement », sans aucune donnée d'exemple.
+
+En mode API, un visiteur non connecté provoque deux réponses 401 attendues dans l'onglet Réseau
+(`auth/me/` puis `auth/refresh/`) : c'est la vérification de session au chargement.
+
 ## Prototype des espaces privés
+
+Disponible seulement en mode local (`VITE_USE_MOCK_DATA=true`) avec `VITE_ENABLE_DEMO_SPACES=true`.
 
 Maquette navigable des tableaux de bord, destinée à recueillir les retours de l'équipe **avant** le
 backend. Rien n'est enregistré : les données sont fictives et se réinitialisent au rechargement.

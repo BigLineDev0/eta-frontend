@@ -1,8 +1,10 @@
-import { CONTACT, SITE } from '@/config/site'
+import { SITE } from '@/config/site'
+import { useSiteContent } from '@/hooks/useSiteContent'
 import { LegalPage } from './LegalPage'
 
 /** Politique établie au regard de la loi sénégalaise n° 2008-12 (cahier des charges §13). */
-const SECTIONS = [
+/** Rubriques, avec les coordonnées publiées dans les paramètres de l'académie. */
+const sections = (CONTACT) => [
   {
     title: 'Responsable du traitement',
     paragraphs: [
@@ -51,11 +53,12 @@ const SECTIONS = [
 ]
 
 export default function PrivacyPage() {
+  const { contact } = useSiteContent()
   return (
     <LegalPage
       title="Politique de confidentialité"
       description={`Comment ${SITE.name} collecte, utilise et protège vos données personnelles.`}
-      sections={SECTIONS}
+      sections={sections(contact)}
     />
   )
 }

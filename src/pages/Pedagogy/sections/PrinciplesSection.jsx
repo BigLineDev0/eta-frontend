@@ -20,7 +20,11 @@ export function PrinciplesSection() {
 
         <RevealGroup as="ul" stagger={0.1} className="mt-12 border-b border-line">
           {PEDAGOGY_PRINCIPLES.map((principle, index) => (
-            <RevealItem as="li" key={principle.id} className="group grid gap-5 border-t border-line py-8 md:grid-cols-12 md:gap-8 md:py-10">
+            <RevealItem
+              as="li"
+              key={principle.id}
+              className="group grid grid-cols-1 gap-5 border-t border-line py-8 md:grid-cols-12 md:gap-8 md:py-10"
+            >
               <div className="flex items-center gap-5 md:col-span-5">
                 <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-blue-100 text-blue-800 transition-colors duration-500 ease-out-soft group-hover:bg-blue-800 group-hover:text-white">
                   <DynamicIcon name={principle.icon} className="size-6" />

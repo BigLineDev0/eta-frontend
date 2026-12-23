@@ -10,11 +10,7 @@ import { ProcessSection } from './sections/ProcessSection'
 import { RequirementsSection } from './sections/RequirementsSection'
 
 export default function AdmissionsPage() {
-  useDocumentMeta({
-    title: 'Admissions et tarifs',
-    description:
-      'Parcours d’admission, tarifs des formations, prérequis et modalités : tout pour rejoindre ELITE TECH ACADEMY à Mbour, au Sénégal.',
-  })
+  useDocumentMeta({ page: 'admissions' })
 
   return (
     <>
